@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 캐시로 인한 파일 버전 불일치 방지(추격 등 새 데이터 + 옛 스크립트 혼용 방지) -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>문 너머의 기억</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 게임 루트. 모든 내용은 js/ui.js 가 상태로부터 렌더한다. -->
+  <div id="game" class="game" data-sanity="stable" data-pulse="0">
+
+    <!-- ① 현재 위치 (헤더) -->
+    <header class="topbar">
+      <div class="location">
+        <span class="location-label">현재 위치</span>
+        <h1 id="location" class="location-name">—</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-admin" class="btn btn-ghost btn-admin" type="button">관리자 ‹</button>
+        <button id="btn-save" class="btn btn-ghost" type="button">저장</button>
+        <button id="btn-load" class="btn btn-ghost" type="button">불러오기</button>
+        <button id="btn-new" class="btn btn-ghost" type="button">새 게임</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- 좌측: 스탯 / 인벤토리 -->
+      <aside class="col-left">
+        <!-- 관측도(노출도) — 주체가 나를 인식하는 정도 -->
+        <section class="panel panel-aware">
+          <h2 class="panel-title">관측도 <span id="awareness-tier" class="aware-tierlabel"></span></h2>
+          <div id="awareness" class="awareness"></div>
+        </section>
+
+        <!-- ③ 플레이어 스탯 -->
+        <section class="panel">
+          <h2 class="panel-title">스탯</h2>
+          <div id="stats" class="stats"></div>
+        </section>
+
+        <!-- ④ 인벤토리 -->
+        <section class="panel">
+          <h2 class="panel-title">인벤토리</h2>
+          <ul id="inventory" class="inventory"></ul>
+        </section>
+      </aside>
+
+      <!-- 가운데: 스토리 + 주사위로그 + 선택지 (본 게임) -->
+      <section class="col-main">
+        <!-- 돌발 이벤트 배너 -->
+        <div id="event-banner" class="event-banner hidden">⚠ 돌발 이벤트</div>
+
+        <!-- 장면(거점) 분위기 이미지 — 본문 위 배너. ui.js 가 scene.image 로 채운다. -->
+        <figure id="story-image" class="story-image hidden" aria-hidden="true"><img alt="" /></figure>
+
+        <!-- ② 스토리 텍스트 -->
+        <article id="story" class="story" aria-live="polite"></article>
+
+        <!-- ⑥ 주사위 결과 로그 (지문 바로 아래로 배치 — 시선 흐름 안에 노출) -->
+        <section class="panel log-panel">
+          <h2 class="panel-title">주사위 / 기록</h2>
+          <ul id="dicelog" class="dicelog"></ul>
+        </section>
+
+        <!-- ⑤ 행동 선택지 -->
+        <nav id="choices" class="choices" aria-label="행동 선택지"></nav>
+      </section>
+
+      <!-- 우측: 괴담 도감 / 사건 수첩 -->
+      <aside class="col-right">
+        <!-- ⑦ 괴담 도감 / 사건 수첩 -->
+        <section class="panel">
+          <h2 class="panel-title" id="tales-title">사건 기록 보관소 <span id="tale-count" class="tale-count"></span></h2>
+          <ul id="tales" class="tales"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 분위기 오버레이 (고정, 클릭 통과) -->
+    <div id="fx-vignette" class="fx-layer" aria-hidden="true"></div>
+    <div id="fx-grain" class="fx-layer" aria-hidden="true"></div>
+    <div id="fx-pulse" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- 주사위 롤 연출 (판정 시 잠깐 표시) -->
+    <div id="dice-fx" class="dice-fx hidden" aria-hidden="true"></div>
+
+    <!-- 시작 / 엔딩 오버레이 -->
+    <div id="overlay" class="overlay hidden"></div>
+
+    <!-- 관리자 설정 패널 -->
+    <div id="admin-panel" class="admin-panel hidden"></div>
+  </div>
+
+  <!-- ===== 데이터 (콘텐츠) ===== -->
+  <script src="data/config.js"></script>
+  <script src="data/awareness_events.js"></script>
+  <script src="data/items.js"></script>
+  <script src="data/tales.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/scenes.js"></script>
+  <script src="data/endings.js"></script>
+  <!-- ===== 조사형 사건 데이터 (모듈형, case_*.js) ===== -->
+  <script src="data/case_school_music.js"></script>
+  <script src="data/case_school_toilet.js"></script>
+  <script src="data/case_school_broadcast.js"></script>
+  <script src="data/case_school_mirror.js"></script>
+  <script src="data/case_school_rooftop.js"></script>
+  <script src="data/case_school_library.js"></script>
+  <script src="data/case_school_science.js"></script>
+  <script src="data/case_village_well.js"></script>
+  <script src="data/case_village_shrine.js"></script>
+  <script src="data/case_village_house.js"></script>
+  <script src="data/case_village_fog.js"></script>
+  <script src="data/case_village_mountain.js"></script>
+  <!-- 조립기 → 에피소드 레지스트리 (사건 파일들 이후에 로드) -->
+  <script src="data/investigation.js"></script>
+  <script src="data/episodes.js"></script>
+
+  <!-- ===== 엔진 (로직) ===== -->
+  <script src="js/settings.js"></script>
+  <script src="js/episodes.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/dice.js"></script>
+  <script src="js/sanity.js"></script>
+  <script src="js/awareness.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+
+  <!-- ===== 부트스트랩 ===== -->
+  <script src="js/main.js"></script>
+</body>
+</html>

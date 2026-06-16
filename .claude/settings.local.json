@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"D:\\\\김주휘\\\\텍스트 게임\" 2>/dev/null; echo \"---\"; ls \"D:\\\\김주휘\")",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
