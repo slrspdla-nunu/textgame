@@ -10,32 +10,95 @@
    ========================================================= */
 window.GameData = window.GameData || {};
 
+/* 이벤트 여운(aftermath) — 이벤트 직후 1~2개 장면의 지문 앞에 얹히는 한 줄.
+   각 태그 [강(turns≥2), 약(turns==1)]. 누락 태그는 shaken 폴백. */
+window.GameData.aftermath = {
+  lines: {
+    chased: [
+      "아직도 심장이 쿵쿵 뛴다. 등 뒤가 자꾸 신경 쓰여, 발걸음이 저도 모르게 빨라진다.",
+      "겨우 숨을 고른다. 그래도 자꾸, 어깨 너머를 돌아보게 된다."
+    ],
+    grabbed: [
+      "어깨를 움켜쥐던 차가운 손의 감촉이 가시지 않는다. 자꾸 옷깃을 매만지게 된다.",
+      "아직 어깨가 시리다. 무엇이 스치기만 해도 소스라칠 것 같다."
+    ],
+    saw: [
+      "방금 본 그 얼굴이 눈앞에 어른거린다. 어둠을 자꾸 곁눈질하게 된다.",
+      "잔상이 좀처럼 지워지지 않는다. 한곳에 시선을 두기가 어렵다."
+    ],
+    mob: [
+      "사방에서 좁혀 오던 눈빛들이 아직 따라붙는 듯하다. 작은 인기척에도 멈칫한다.",
+      "골목마다 누군가 지켜보는 것 같다. 저도 모르게 발소리를 죽이게 된다."
+    ],
+    shaken: [
+      "방금 일을 떠올리자 손끝이 가늘게 떨린다. 숨을 고르고, 다시 집중한다.",
+      "아직 가슴이 두근거린다. 그래도, 계속해야 한다."
+    ]
+  }
+};
+
+/* 조사관 파일 — 관측도가 '접근(75)'을 넘으면 보관소에 생겨나는, 주체가 당신을 적은 기록.
+   초반엔 내가 사건을 조사하지만, 이때부턴 사건이 나를 조사한다. tier로 escalate. */
+window.GameData.observerFile = {
+  approached: {
+    title: "조사관 — 신원 미상",
+    head: "보관소 깊숙한 곳, 당신의 손으로 만들지 않은 파일이 하나 끼어 있다.",
+    lines: [
+      "이름: ____  (적다 만 듯, 빈칸으로 남아 있다.)",
+      "그는 마을과 학교의 괴담을 차례로 들쑤시고 다닌다.",
+      "그는 무서워한다. 그런데도, 멈추지 않는다.",
+      "그는 자꾸 뒤를 돌아본다. — 이제, 누가 누구를 쫓는 걸까."
+    ]
+  },
+  caught: {
+    title: "조사관 — 너",
+    head: "파일은 어느새 더 두꺼워져 있다. 펼치자, 첫 줄에 또렷이 — 당신의 이름이 적혀 있다.",
+    lines: [
+      "그는 진실에 너무 가까이 왔다.",
+      "그는 왜, 이렇게까지 하는 걸까. 누구의 부탁도 아니었는데.",
+      "그는 곧, 자신이 무엇을 마주하게 될지 안다.",
+      "그리고 나는 — 그를, 아주 오래 기다렸다."
+    ]
+  }
+};
+
 window.GameData.awarenessEvents = {
+  /* 관측도가 오를수록 — 정체불명의 기척 → 점점 '한 인물'의 목소리로.
+     voice:true 인 라인은 주체가 당신에게 직접 거는 말(로그에서 속삭임체로 구분 표시). */
   messages: [
-    // --- 인지(25): 기척·환청 ---
+    // --- 인지(25): 기척·환청, 아직은 정체불명 ---
     { minTier: "noticed", types: ["*"], text: "복도 저편에서 누군가 당신의 이름을 부른 것 같다. 돌아보지만, 아무도 없다." },
     { minTier: "noticed", types: ["*"], text: "등 뒤에서 무언가 스치는 기척. 손전등을 돌리면, 빈 어둠뿐이다." },
     { minTier: "noticed", types: ["*"], text: "어딘가에서 똑, 똑 — 물 떨어지는 소리. 분명 조금 전까진 없던 소리다." },
+    { minTier: "noticed", types: ["*"], voice: true, text: "…  — 잡음 속에 섞인 한 음절. 말이라기엔 흐릿하고, 환청이라기엔 너무 또렷하다." },
     { minTier: "noticed", types: ["원혼형"], text: "아주 작게, 끊긴 멜로디가 들린다. 분명 아무도 없는데, 누군가 흥얼거린다." },
     { minTier: "noticed", types: ["집단광기형"], text: "처마 밑 누군가의 시선이 닿는다. 고개를 들면, 빈 골목뿐이다." },
 
-    // --- 주시(50): 기록 변조·불길한 메시지 ---
+    // --- 주시(50): 기록 변조 + 짧게 말을 걸기 시작한다 ---
     { minTier: "watched", types: ["*"], text: "방금 적은 수첩의 글씨가, 쓰지 않은 문장으로 번져 있다 — 「그만 찾아.」" },
     { minTier: "watched", types: ["*"], text: "손전등 불빛이 한 박자 늦게 따라온다. 그림자가, 제 주인을 앞선다." },
-    { minTier: "watched", types: ["*"], text: "숨소리가 들린다. 당신의 것이 아닌, 한 박자 어긋난 숨이 바로 뒤에서." },
-    { minTier: "watched", types: ["원혼형"], text: "유리창에 비친 당신 뒤로, 교복 자락이 스친다. 돌아보면, 아무것도 없다." },
-    { minTier: "watched", types: ["집단광기형"], text: "어느새 마을 사람 몇이 멀찍이 서서 당신을 본다. 눈이 마주치자, 천천히 흩어진다." },
+    { minTier: "watched", types: ["*"], voice: true, text: "…왜, 찾고 있지?  — 묻는 듯한 속삭임이 귓전에 닿는다. 분명, 당신에게 한 말이다." },
+    { minTier: "watched", types: ["*"], voice: true, text: "그만 둬.  어디서랄 것도 없이, 나직한 목소리가 그렇게 말한다." },
+    { minTier: "watched", types: ["원혼형"], voice: true, text: "…너도, 어차피 잊어버릴 거잖아.  유리창에 비친 당신 뒤에서, 교복 자락이 스친다." },
+    { minTier: "watched", types: ["집단광기형"], voice: true, text: "외지인이…  멀찍이 선 사람들 사이에서, 누군가 당신을 두고 그렇게 중얼거린다." },
 
-    // --- 접근(75): 코앞까지 ---
+    // --- 접근(75): 등 뒤에서, 또렷이 마주 보며 ---
     { minTier: "approached", types: ["*"], text: "등 뒤 발소리가, 당신의 걸음과 정확히 같은 박자로 따라붙는다. 멈추면, 그것도 멈춘다." },
-    { minTier: "approached", types: ["원혼형"], text: "귓가에 축축한 숨이 닿는다. 「…같이, 있어 줄래?」" },
-    { minTier: "approached", types: ["집단광기형"], text: "낮은 웅성거림이 사방에서 좁혀 온다. 「외지인은… 산으로.」" }
+    { minTier: "approached", types: ["*"], voice: true, text: "여기까지… 왔네.  바로 등 뒤에서, 목소리가 또렷하게 당신을 마주한다." },
+    { minTier: "approached", types: ["*"], voice: true, text: "돌아가.  이번엔 부탁이 아니다. 경고다." },
+    { minTier: "approached", types: ["원혼형"], voice: true, text: "귓가에 축축한 숨이 닿는다.  …같이, 있어 줄래?" },
+    { minTier: "approached", types: ["집단광기형"], voice: true, text: "사방의 웅성거림이 한 문장으로 모인다.  외지인은… 산으로." },
+
+    // --- 포착(100): 이름을 부르며, 하나의 인격으로 ---
+    { minTier: "caught", types: ["*"], voice: true, text: "넌… 누구 편이야?  목소리가, 처음으로 당신의 이름을 부른다." },
+    { minTier: "caught", types: ["원혼형"], voice: true, text: "네가 와 줄 줄, 알았어.  그 애가, 아주 가까이서 웃는다." },
+    { minTier: "caught", types: ["집단광기형"], voice: true, text: "마을이 한목소리로 당신의 이름을 부른다.  …이제, 네 차례야." }
   ],
 
   chases: {
     /* ===== 공용 추격 — 발소리 ===== */
     aware_chase_steps: {
-      id: "aware_chase_steps", event: true, fx: "chase", location: "— 추격", minTier: "approached", types: ["*"],
+      id: "aware_chase_steps", event: true, fx: "chase", location: "— 추격", minTier: "approached", types: ["*"], linger: { tag: "chased", turns: 2 },
       text: "쿵, 쿵. 등 뒤의 발소리가 당신의 심장 소리와 뒤섞인다. 분명, 아까보다 가깝다. 그것이 당신을 쫓고 있다.",
       choices: [
         { id: "hide", text: "숨을 죽이고 어둠에 몸을 붙인다.",
@@ -56,7 +119,7 @@ window.GameData.awarenessEvents = {
     },
     /* 코앞 — 어깨를 잡힘(격화) */
     aware_close_grab: {
-      id: "aware_close_grab", event: true, fx: "chase", escalation: true, location: "— 코앞",
+      id: "aware_close_grab", event: true, fx: "chase", escalation: true, location: "— 코앞", linger: { tag: "grabbed", turns: 2 },
       text: "차갑게 젖은 손이 어깨를 움켜쥔다. 귓가에 들러붙는 숨소리. 돌아보면 안 된다는 걸, 본능이 안다.",
       choices: [
         { id: "wrench", text: "있는 힘껏 뿌리치고 내달린다.",
@@ -76,7 +139,7 @@ window.GameData.awarenessEvents = {
 
     /* ===== 원혼형 — 그 애가 다가온다 ===== */
     aware_chase_haunt: {
-      id: "aware_chase_haunt", event: true, fx: "chase", location: "— 출현", minTier: "approached", types: ["원혼형"],
+      id: "aware_chase_haunt", event: true, fx: "chase", location: "— 출현", minTier: "approached", types: ["원혼형"], linger: { tag: "saw", turns: 2 },
       text: "거울마다, 복도 끝마다 — 그 애가 서 있다. 눈을 깜빡일 때마다, 한 걸음씩 가까워진다. 다음에 깜빡이면, 코앞일 것이다.",
       choices: [
         { id: "look_away", text: "눈을 마주치지 않고, 부적을 꼭 쥔다.", requires: { item: ["charm"] },
@@ -97,7 +160,7 @@ window.GameData.awarenessEvents = {
     },
     /* 코앞 — 얼굴이 코앞(격화, 원혼형) */
     aware_close_face: {
-      id: "aware_close_face", event: true, fx: "chase", escalation: true, location: "— 코앞",
+      id: "aware_close_face", event: true, fx: "chase", escalation: true, location: "— 코앞", linger: { tag: "saw", turns: 2 },
       text: "숨결이 닿을 만큼 가까이, 뭉개진 얼굴이 당신을 들여다본다. 텅 빈 눈 속에서, 무언가 당신을 부른다.",
       choices: [
         { id: "charm2", text: "부적을 그 얼굴에 들이민다.", requires: { item: ["charm"] },
@@ -116,7 +179,7 @@ window.GameData.awarenessEvents = {
 
     /* ===== 집단광기형 — 등불 행렬 ===== */
     aware_chase_mob: {
-      id: "aware_chase_mob", event: true, fx: "chase", location: "— 포위", minTier: "approached", types: ["집단광기형"],
+      id: "aware_chase_mob", event: true, fx: "chase", location: "— 포위", minTier: "approached", types: ["집단광기형"], linger: { tag: "mob", turns: 2 },
       text: "안개 속, 등불 행렬이 말없이 당신을 향해 좁혀 온다. 얼굴 없는 마을 사람들. 발소리도 없이, 다만 가까워진다.",
       choices: [
         { id: "blend", text: "고개를 숙이고 행렬에 섞여 빠져나간다.",
@@ -135,7 +198,7 @@ window.GameData.awarenessEvents = {
     },
     /* 코앞 — 손들이 붙든다(격화, 집단광기형) */
     aware_close_mob: {
-      id: "aware_close_mob", event: true, fx: "chase", escalation: true, location: "— 포위",
+      id: "aware_close_mob", event: true, fx: "chase", escalation: true, location: "— 포위", linger: { tag: "mob", turns: 2 },
       text: "수많은 손이 사방에서 옷자락을 붙든다. 탈 너머의 눈들이 당신을 응시한다. 낮은 합창. 「제물은, 산으로.」",
       choices: [
         { id: "breakout", text: "손들을 뿌리치고 포위를 뚫는다.",

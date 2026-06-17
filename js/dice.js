@@ -20,16 +20,31 @@ window.Game.Dice = (function () {
     return { success: roll <= target, crit: false, fumble: false };
   }
 
+  // 소지 장비 보정: 인벤 중 edge.stat === 판정 스탯인 것들의 bonus 합(스탯별 상한 클램프)
+  function gearEdge(state, stat) {
+    const items = window.GameData.items || {};
+    const inv = (state && state.inventory) || [];
+    let sum = 0;
+    for (let i = 0; i < inv.length; i++) {
+      const it = items[inv[i]];
+      if (it && it.edge && it.edge.stat === stat) sum += (it.edge.bonus || 0);
+    }
+    const cap = (cfg.charCreate && cfg.charCreate.gearStatCap != null) ? cfg.charCreate.gearStatCap : 15;
+    return Math.max(0, Math.min(cap, sum));
+  }
+
   // check: { stat, difficulty } → 굴림 결과 객체
   function resolve(state, check) {
     const base = state.stats[check.stat] || 0;
-    const target = Math.max(1, Math.min(99, base + (check.difficulty || 0)));
+    const gear = gearEdge(state, check.stat);   // 소지 장비 보정
+    const target = Math.max(1, Math.min(99, base + (check.difficulty || 0) + gear));
     const roll = d100();
     const g = grade(roll, target);
     return {
       stat: check.stat,
       roll: roll,
       target: target,
+      gearBonus: gear,
       success: g.success,
       crit: g.crit,
       fumble: g.fumble

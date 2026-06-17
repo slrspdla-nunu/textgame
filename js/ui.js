@@ -198,6 +198,9 @@ window.Game.UI = (function () {
     const fig = el.storyImage;
     if (!fig) return;
     const src = scene && scene.image ? scene.image : null;
+    // 이미지 지정이 없는 씬(이벤트 등)은 배너를 비우지 않고 직전 장면 배너를 그대로 유지.
+    // (새 콘텐츠마다 이미지를 안 넣어도 빈 칸이 생기지 않게 — 깨진 파일은 아래 onerror로 처리.)
+    if (!src) return;
     if (src === lastStoryImage) return;     // 동일 거점 내 이동 시 깜빡임 방지
     lastStoryImage = src;
     const img = fig.querySelector("img");
@@ -215,11 +218,28 @@ window.Game.UI = (function () {
 
   function renderStory(state, scene) {
     if (!scene) { el.story.textContent = ""; lastStoryText = ""; return; }
-    const text = Sanity.sceneText(state, scene);
+    const body = Sanity.sceneText(state, scene);
+    const after = aftermathLine(state, scene);            // 이벤트 여운 도입부(없으면 "")
+    const text = after ? (after + "\n\n" + body) : body;
     // 지문이 실제로 바뀐 경우에만 타자기 재생(스탯·로그 갱신 시 재시작 방지)
     if (text === lastStoryText) return;
     lastStoryText = text;
-    FX.typeStory(text, Sanity.tier(state));
+    // 여운이 강하면 타자기를 한 단계 더 불안정하게(떨리게)
+    let tForType = Sanity.tier(state);
+    if (after && state.linger && (state.linger.turns || 0) >= 2 && tForType === "stable") tForType = "unstable";
+    FX.typeStory(text, tForType);
+  }
+
+  // 이벤트 여운 — 직후 장면 지문 앞에 얹는 한 줄(태그·남은 turns로 강/약). 이벤트 씬엔 미적용.
+  function aftermathLine(state, scene) {
+    if (!scene || scene.event) return "";
+    const L = state.linger;
+    if (!L || (L.turns || 0) <= 0) return "";
+    const map = (window.GameData.aftermath && window.GameData.aftermath.lines) || {};
+    const lines = map[L.tag] || map.shaken || [];
+    if (!lines.length) return "";
+    const idx = (L.turns >= 2) ? 0 : (lines.length - 1);   // 강(첫 줄) / 약(마지막 줄)
+    return lines[idx];
   }
 
   // 관측도 바 — 상승할수록 붉게, 단계 라벨 표시. 화면 루트에 data-aware 부여(효과용).
@@ -311,6 +331,10 @@ window.Game.UI = (function () {
                  '<span class="log-badge">' + esc(label) + '</span>' +
                  '<span class="log-text">' + esc(body) + '</span>' +
                '</li>';
+      }
+      if (e.type === "voice") {
+        // 주체의 발화 — 속삭임체로 구분(이탤릭·탈색).
+        return '<li class="event voice' + latest + '"><span class="log-voice">' + esc(e.text) + '</span></li>';
       }
       return '<li class="event' + latest + '"><span class="log-text">' + esc(e.text) + '</span></li>';
     });
@@ -427,7 +451,28 @@ window.Game.UI = (function () {
     el.taleCount.textContent = "(" + solvedN + " / " + ids.length + ")";
     el.tales.innerHTML =
       coreCardHTML(state, solvedN, ids.length) +
+      observerCardHTML(state) +
       ids.map(function (id) { return caseCardHTML(cases[id]); }).join("");
+  }
+
+  // 조사관 파일 — 관측도가 '접근(75)'을 넘으면 보관소에 생겨난다. 주체가 당신을 적은 기록.
+  function observerCardHTML(state) {
+    const A = window.Game.Awareness;
+    const reg = window.GameData.observerFile;
+    if (!A || !reg) return "";
+    const key = A.key(state);
+    if (key !== "approached" && key !== "caught") return "";
+    const f = (key === "caught" && reg.caught) ? reg.caught : reg.approached;
+    if (!f) return "";
+    const lines = (f.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("");
+    return '<li class="observer-card' + (key === "caught" ? ' caught' : '') + '">' +
+        '<div class="observer-head">' +
+          '<span class="observer-tag">기록 침범</span>' +
+          '<span class="observer-title">' + esc(f.title || "조사관") + '</span>' +
+        '</div>' +
+        '<p class="observer-blurb">' + esc(f.head || "") + '</p>' +
+        '<ul class="observer-lines">' + lines + '</ul>' +
+      '</li>';
   }
 
   // 중심 사건(근원) 카드 — 보관소 맨 위. 사건을 풀수록 근원의 윤곽이 드러난다.
@@ -444,6 +489,13 @@ window.Game.UI = (function () {
       ? '<ul class="core-hints">' + shown.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join("") + '</ul>'
       : '<p class="core-blank">사건을 조사할수록, 모든 괴담을 꿰는 하나의 윤곽이 드러난다.</p>';
 
+    // 약점 공개 — 전 사건 해결 시, 또는 숨겨진 장소에서 주체를 직접 마주했을 때(파트 6-A: source_met)
+    const metSource = !!(state.flags && state.flags.source_met);
+    const weakHTML = ((unlocked || metSource) && core.weakness)
+      ? '<div class="core-weak"><span class="case-field">약점</span> ' + esc(core.weakness) +
+        (!unlocked && metSource ? ' <span class="core-weak-src">— 그것과 마주한 뒤, 알게 되었다.</span>' : '') + '</div>'
+      : '';
+
     const foot = unlocked
       ? '<p class="core-foot ready">최종 사건 해금 — 거점에서 「진실을 꿰어맞춘다」로 근원을 마주하라.</p>'
       : (shown.length ? '<p class="core-foot">단서가 한 방향을 가리키기 시작한다…</p>' : '');
@@ -456,7 +508,7 @@ window.Game.UI = (function () {
         '<p class="core-mystery">' + esc(core.mystery || "") + '</p>' +
         '<div class="core-prog"><span style="width:' + pct + '%"></span></div>' +
         '<div class="core-prog-label">근원 추적 · ' + solvedN + ' / ' + total + '</div>' +
-        hintHTML + foot +
+        hintHTML + weakHTML + foot +
       '</li>';
   }
 
@@ -516,14 +568,33 @@ window.Game.UI = (function () {
     const progressText = solved
       ? "진실 규명 완료"
       : "단서 " + clueIds.length + " / " + totalClues + (canD ? " · 추리 가능" : (need ? " · 추리까지 " + Math.max(0, need - clueIds.length) + "개" : ""));
+    // 괴담 그 자체(떠도는 이야기·피해) — 조사 전부터 보이는 사건의 전제
+    const rumor = c.rumor
+      ? '<div class="case-rumor"><span class="case-field">괴담</span> ' + esc(c.rumor) + '</div>' : "";
     const overview = (c.deduction && c.deduction.question)
-      ? '<div class="case-overview">개요 · ' + esc(c.deduction.question) + '</div>' : "";
-    const persons = (c.persons && c.persons.length)
-      ? '<div class="case-persons"><span class="case-field">관련 인물</span> ' + c.persons.map(esc).join(" · ") + '</div>' : "";
+      ? '<div class="case-overview"><span class="case-field">의문</span> ' + esc(c.deduction.question) + '</div>' : "";
+    // 관련 인물 — 조사를 시작(단서 1개 이상)하기 전까진 드러나지 않는다.
+    // 관측도가 높아지면, 주체가 당신의 기록에서 이들을 하나씩 지운다(접근:취소선/포착:완전 소실).
+    const awareKey = (window.Game.Awareness && engine.getState) ? window.Game.Awareness.key(engine.getState()) : "calm";
+    function renderPerson(p) {
+      if (awareKey === "caught") {
+        const blocks = new Array(Math.max(2, Math.min(6, String(p).replace(/\s/g, "").length)) + 1).join("▓");
+        return '<span class="person gone"><span class="redact">' + blocks + '</span><span class="gone-tag"> — 행방불명</span></span>';
+      }
+      if (awareKey === "approached") {
+        return '<span class="person fading"><s>' + esc(p) + '</s><span class="gone-tag"> — 행방불명</span></span>';
+      }
+      return '<span class="person">' + esc(p) + '</span>';
+    }
+    const persons = (c.persons && c.persons.length && clueIds.length > 0)
+      ? '<div class="case-persons' + ((awareKey === "approached" || awareKey === "caught") ? ' tampered' : '') + '">' +
+          '<span class="case-field">관련 인물</span> ' + c.persons.map(renderPerson).join('<span class="person-sep"> · </span>') + '</div>'
+      : "";
 
     return '<li class="case-card open' + (solved ? ' solved' : '') + (canD ? ' ready' : '') + '">' +
       header +
       '<div class="case-body">' +
+        rumor +
         '<div class="case-loc">발견 장소 · ' + esc(c.location) + '</div>' +
         overview +
         '<div class="case-progress"><span class="case-field">조사 진행</span> ' + esc(progressText) + '</div>' +

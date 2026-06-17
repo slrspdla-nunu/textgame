@@ -5,10 +5,12 @@
 window.GameData = window.GameData || {};
 
 window.GameData.config = {
-  title: "심야 괴담 수집 — 폐교",
-  subtitle: "하룻밤의 d100 괴담 수집",
-  startScene: "broken_gate",
-  taleGoal: 7,   // 도감 목표(일곱 괴담)
+  // ※ 에피소드 활성화 시 episodes.js 가 아래 title/subtitle/startScene 을 에피소드 meta 로 덮어쓴다.
+  //   (실제 화면엔 에피소드 meta 가 표시됨. 아래는 에피소드 로드 전 기본값.)
+  title: "문 너머의 기억 — 괴담 조사관",
+  subtitle: "조사 · 단서 · 추리",
+  startScene: "school_gate",
+  taleGoal: 7,
 
   // 돌발 이벤트: 이동 시 확률 발생. 한 게임당 최소 minPerGame 보장 ~ 최대 maxPerGame.
   events: { minPerGame: 4, maxPerGame: 7 },
@@ -16,6 +18,16 @@ window.GameData.config = {
   // 플레이어 초기 스탯 (0~statMax 퍼센타일, CoC 스킬처럼 사용)
   initialStats: { "관찰": 55, "체력": 60, "이성": 70, "담력": 50, "행운": 50 },
   statMax: 100,
+
+  // 커스텀 캐릭터 만들기 — 포인트 배분(총합 고정) + 시작 아이템 자유 선택
+  charCreate: {
+    statBudget: 285,        // 기본 캐릭터 스탯 총합과 동일
+    statMin: 20, statMax: 80,
+    gearStatCap: 15,        // 한 스탯에 쌓이는 장비 보정 합 상한(스택 폭주 방지)
+    maxItems: 6,            // 시작 장비 최대 개수(기본 캐릭터와 동일 — 빌드 트레이드오프)
+    // 선택 가능한 시작 아이템(앞 6 = 기본 로드아웃, 뒤 4 = 특화 장비). 획득템(은제나이프·카메라)은 제외.
+    itemPool: ["flashlight", "recorder", "radio", "notebook", "salt", "charm", "magnifier", "rosary", "boots", "clover"]
+  },
 
   // 스탯 표시 순서 + 설명(툴팁용)
   statOrder: ["관찰", "체력", "이성", "담력", "행운"],

@@ -17,7 +17,8 @@ window.GameData._cases.village_house = {
   meta: {
     id: "village_house",
     episode: "village",
-    name: "폐가의 외지인",
+    name: "폐가의 마지막 손님",
+    rumor: "마을 끝 폐가에서 하룻밤을 묵은 이는, 아침이 오기 전에 흔적도 없이 사라진다. 짐만 덩그러니 남고 — 안방 벽엔, 끌려가지 않으려 손톱으로 긁은 자국만 깊게 남는다.",
     persons: ["폐가로 끌려간 외지인", "마지막까지 본 마을 노인"],
     location: "마을 끝 폐가",
     difficulty: "중",
@@ -34,7 +35,7 @@ window.GameData._cases.village_house = {
   },
 
   deduction: {
-    question: "이 폐가에 마지막으로 묵었던 외지인에게 무슨 일이 있었나?",
+    question: "이 폐가에서 하룻밤 묵은 이들이 흔적도 없이 사라진, 그날 밤의 진실은?",
     requiredClues: 4,
     solution: ["travel_bag", "diary_last", "scratch_wall"],
     hint: "외지인이 '두고 간 것'과 '필사적으로 남긴 것'(벽의 자국, 일기)을 잇는 단서를 다시 보라.",
@@ -50,7 +51,7 @@ window.GameData._cases.village_house = {
       textVariants: {
         confused: "잠긴 안방 문 너머에서, 누군가 벽을 긁는 소리가 사그락사그락 새어 나온다. 분명 아무도 없는데."
       },
-      onEnter: [{ type: "stat", stat: "이성", delta: -2 }],
+      onEnter: [{ type: "stat", stat: "이성", delta: -2 }, { type: "item", item: "camera" }],
       choices: [
         {
           id: "search_bag",
@@ -108,7 +109,7 @@ window.GameData._cases.village_house = {
 
     /* 안방 (열쇠 필요) */
     village_house_room: {
-      id: "village_house_room",
+      id: "village_house_room", awaken: 4,
       location: "폐가 안방",
       text: "열쇠로 연 안방은 햇빛 한 줌 들지 않아 캄캄하다. 벽지는 곰팡이로 검게 얼룩지고, 방 한가운데 누군가 급히 앉았다 떠난 자리가 남아 있다. 그 자리 밑, 마루청 사이에 무언가 끼워져 있다.",
       textVariants: {

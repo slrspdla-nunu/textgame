@@ -128,6 +128,27 @@ window.Game.FX = (function () {
     lungeTimer = setTimeout(function () { game.classList.remove("lunge"); }, 620);
   }
 
+  /* ---------- 하드 선택 스케어(일회성) ----------
+     시작 화면에서 하드를 고르는 순간, 붉은 심장박동 암전을 짧게.
+     ※ #game 변형(shake/lunge)은 전체 페이지(min-height:100vh)를 scale 해서
+        특히 모바일에서 '화면이 통째로 위로 튀는' 점프가 생기므로 쓰지 않는다.
+     붉은 박동만 body 직속 .hard-flash 레이어(z9999)로 — 오버레이 위·전체화면·레이아웃 불변. */
+  let hardTimer = null;
+  function hardScare() {
+    if (reduceMotion) return;
+    // 붉은 전체화면 박동(body 직속, 레이아웃 불변)
+    const flash = document.createElement("div");
+    flash.className = "hard-flash";
+    document.body.appendChild(flash);
+    setTimeout(function () { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 1400);
+    // 임팩트: 화면이 순간 어두워졌다 돌아오는 '플릭'(filter — paint-only라 transform 점프 없음)
+    if (game) {
+      game.classList.remove("hardflick"); void game.offsetWidth; game.classList.add("hardflick");
+      if (hardTimer) clearTimeout(hardTimer);
+      hardTimer = setTimeout(function () { game.classList.remove("hardflick"); }, 520);
+    }
+  }
+
   return {
     init: init,
     typeStory: typeStory,
@@ -138,6 +159,7 @@ window.Game.FX = (function () {
     setPulse: setPulse,
     setChase: setChase,
     lunge: lunge,
+    hardScare: hardScare,
     // 데이터(fxCue)에서 호출 가능한 효과 맵
     cue: { shake: shake, flash: flash, lunge: lunge, thud: function () { setChase(true); shake(); } }
   };

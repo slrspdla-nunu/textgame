@@ -18,6 +18,7 @@ window.GameData._cases.school_broadcast = {
     id: "school_broadcast",
     episode: "school",
     name: "방송실의 새벽 방송",
+    rumor: "새벽 네 시, 꺼져 있어야 할 교내 방송이 지직거리며 켜져 한 명씩 이름을 부른다. 호명된 학생은, 그 길로 사라진다.",
     persons: ["새벽 방송의 학생", "명단에서 지워진 이름"],
     location: "본관 1층 방송실",
     difficulty: "중",
@@ -29,7 +30,7 @@ window.GameData._cases.school_broadcast = {
     tape:         { name: "낡은 카세트 테이프",   desc: "라벨이 벗겨진 카세트 테이프. 재생하면, 잡음 너머로 한 아이가 또박또박 출석을 부르는 목소리가 새어 나온다." },
     mic_note:     { name: "마이크에 붙은 메모",   desc: "방송용 마이크 받침대에 붙은 빛바랜 메모. '다 끝나면, 내 이름도 불러 줘.' — 떨리는 글씨다." },
     broken_clock: { name: "4시 44분에 멈춘 벽시계", desc: "방송실 벽에 걸린 시계. 새벽 4시 44분을 가리킨 채 멈춰 있다. 초침만, 가끔 혼자 까딱인다." },
-    logbook:      { name: "방송 일지",           desc: "방송부의 일일 방송 일지. 30년 전 어느 새벽 페이지에서 기록이 뚝 끊겨 있고, 그 아래 다른 손글씨로 '사고. 아무에게도.' 라고만 적혀 있다." },
+    logbook:      { name: "방송 일지",           desc: "방송부의 일일 방송 일지. 20년 전 어느 새벽 페이지에서 기록이 뚝 끊겨 있고, 그 아래 다른 손글씨로 '사고. 아무에게도.' 라고만 적혀 있다." },
     student_list: { name: "방송부 명단",         desc: "방송부 부원 명단. 새벽 방송 담당란의 한 이름만, 잉크가 번지도록 박박 지워져 있다." }
   },
 
@@ -38,7 +39,7 @@ window.GameData._cases.school_broadcast = {
     requiredClues: 4,
     solution: ["tape", "mic_note", "student_list"],
     hint: "흩어진 단서가 아직 하나로 맞물리지 않는다. 누구의 '목소리'가 남았고, 누구의 '이름'이 지워졌는지를 잇는 단서를 다시 보라.",
-    truth: "30년 전, 방송부의 한 학생이 있었다. 매일 가장 먼저 와 새벽 방송을 준비하던 아이.\n그 새벽, 그 애는 방송 준비 중 사고로 죽었다. 그러나 학교는 이 일을 덮었다 — 일지의 기록은 끊기고, 명단의 이름은 지워졌다.\n테이프엔 그 애의 목소리가, 마이크의 메모엔 그 애가 끝내 남긴 마지막 말이 남았다. '내 이름도 불러 줘.'\n매일 새벽 4시, 빈 방송실에서 출석을 부르는 건 — 누군가 자기 이름을 다시 불러 주기를, 30년째 기다리는 그 애다."
+    truth: "20년 전, 방송부의 한 학생이 있었다. 매일 가장 먼저 와 새벽 방송을 준비하던 아이.\n그 새벽, 그 애는 방송 준비 중 사고로 죽었다. 그러나 학교는 이 일을 덮었다 — 일지의 기록은 끊기고, 명단의 이름은 지워졌다.\n테이프엔 그 애의 목소리가, 마이크의 메모엔 그 애가 끝내 남긴 마지막 말이 남았다. '내 이름도 불러 줘.'\n매일 새벽 4시, 빈 방송실에서 출석을 부르는 건 — 누군가 자기 이름을 다시 불러 주기를, 20년째 기다리는 그 애다."
   },
 
   spots: {
@@ -90,7 +91,7 @@ window.GameData._cases.school_broadcast = {
           requires: { notClue: [{ case: "school_broadcast", id: "logbook" }] },
           check: {
             stat: "관찰", difficulty: -6,
-            crit:    { log: "일지를 넘기다, 30년 전 어느 새벽 페이지에서 기록이 뚝 끊긴 걸 본다. 그 아래 다른 손글씨 — '사고. 아무에게도.' 일지 사이로, 안쪽 자료실로 통하는 문 열쇠가 떨어진다. [단서: 방송 일지]", effects: [{ type: "clue", case: "school_broadcast", id: "logbook" }, { type: "flag", flag: "broadcast_open" }] },
+            crit:    { log: "일지를 넘기다, 20년 전 어느 새벽 페이지에서 기록이 뚝 끊긴 걸 본다. 그 아래 다른 손글씨 — '사고. 아무에게도.' 일지 사이로, 안쪽 자료실로 통하는 문 열쇠가 떨어진다. [단서: 방송 일지]", effects: [{ type: "clue", case: "school_broadcast", id: "logbook" }, { type: "flag", flag: "broadcast_open" }] },
             success: { log: "방송 일지에서 끊긴 기록과, '사고. 아무에게도.'라는 글귀를 찾았다. 일지 사이에서 안쪽 자료실 문 열쇠가 나온다. [단서: 방송 일지]", effects: [{ type: "clue", case: "school_broadcast", id: "logbook" }, { type: "flag", flag: "broadcast_open" }] },
             fail:    { log: "일지의 글씨가 자꾸 번져 읽히지 않는다. 페이지를 넘기는 손끝이, 누군가 함께 넘기는 듯 떨린다.", effects: [{ type: "stat", stat: "이성", delta: -3 }] }
           }
@@ -107,7 +108,7 @@ window.GameData._cases.school_broadcast = {
 
     /* 방송 자료실 (방송 일지 획득 시 개방) */
     school_broadcast_archive: {
-      id: "school_broadcast_archive",
+      id: "school_broadcast_archive", awaken: 4,
       location: "방송 자료실",
       text: "방송실 안쪽, 빛 한 줄기 들지 않는 자료실. 곰팡내 나는 테이프 상자와 빛바랜 서류철이 천장까지 쌓여 있다. 손전등을 비추자 — 한 서류철만, 누군가 자주 꺼내 본 듯 모서리가 닳아 있다.",
       textVariants: {

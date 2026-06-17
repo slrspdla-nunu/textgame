@@ -8,17 +8,20 @@ window.Game = window.Game || {};
 window.Game.State = (function () {
   const cfg = window.GameData.config;
 
-  function createInitialState() {
+  // override: 커스텀 캐릭터 { stats?, inventory? } — 없으면 에피소드/설정 기본값.
+  function createInitialState(override) {
+    const ov = override || {};
     return {
       version: 1,
       episode: window.GameData.activeEpisode,   // 진행 중 에피소드 id(세이브 복원용)
       currentScene: cfg.startScene,
-      stats: Object.assign({}, cfg.initialStats),
-      inventory: (cfg.initialInventory || []).slice(),   // 에피소드별 기본 장비
+      stats: Object.assign({}, ov.stats || cfg.initialStats),
+      inventory: (ov.inventory || cfg.initialInventory || []).slice(),   // 커스텀 우선, 없으면 에피소드 기본 장비
       awareness: 0,                                       // 관측도(0~100) — 주체의 인식 정도
       mode: cfg.startMode || "easy",                      // 난이도(easy|hard) — 시작 화면에서 선택
       meters: {},                                         // 최종 대면용 수치(주체 의지/HP 등)
       fxCue: [],                                          // 화면 연출 큐(ui가 소비) — 흔들림/돌진 등
+      linger: null,                                       // 이벤트 여운 { tag, turns } — 이후 지문에 반영
 
       flags: {},
       diceLog: [],
@@ -26,7 +29,8 @@ window.Game.State = (function () {
       tales: [],     // 수집한 괴담 id 목록(괴담 도감)
       clues: {},     // 조사형: 사건별 획득 단서 { caseId: [clueId, ...] }
       solvedCases: [], // 조사형: 추리로 해결한 사건 id 목록
-      eventsFired: [],     // 이미 발생한 돌발 이벤트 id
+      eventsFired: [],     // 이미 발생한 무작위 돌발 이벤트 id
+      placeEventsFired: [], // 이미 발생한 장소 전용 이벤트 id(별도 채널·예산 무관)
       moves: 0,            // 이동 횟수(이벤트 트리거 계산용)
       movesSinceEvent: 0,  // 마지막 이벤트 이후 이동 횟수
       eventReturn: null,   // 이벤트 종료 후 복귀할 씬
@@ -77,6 +81,11 @@ window.Game.State = (function () {
         if (!eff.kind) break;
         if (!state.fxCue) state.fxCue = [];
         state.fxCue.push(eff.kind);
+        break;
+      }
+      case "linger": {
+        // 이벤트 여운 — 이후 몇 장면의 지문 앞에 여운 서술이 얹힌다.
+        state.linger = { tag: eff.tag || "shaken", turns: (eff.turns != null ? eff.turns : 2) };
         break;
       }
       case "meter": {

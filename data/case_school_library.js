@@ -18,6 +18,7 @@ window.GameData._cases.school_library = {
     id: "school_library",
     episode: "school",
     name: "도서관의 열세 번째 서가",
+    rumor: "도서관엔 있을 리 없는 열세 번째 서가가 있다. 거기서 꺼낸 책을 끝까지 읽은 학생은, 책 속으로 사라져 영영 반납되지 못한다.",
     persons: ["13번 서가의 여학생", "끝내 책을 반납 못한 대출자"],
     location: "본관 4층 도서관",
     difficulty: "중",
@@ -26,7 +27,7 @@ window.GameData._cases.school_library = {
   },
 
   clues: {
-    overdue_card:   { name: "반납되지 않은 대출카드", desc: "한 학생이 빌린 채 끝내 돌려주지 못한 대출카드. 반납란만, 30년째 비어 있다." },
+    overdue_card:   { name: "반납되지 않은 대출카드", desc: "한 학생이 빌린 채 끝내 돌려주지 못한 대출카드. 반납란만, 20년째 비어 있다." },
     shelf_label:    { name: "13번 서가 표찰",         desc: "서가 끝에 붙은 '13' 표찰. 이 도서관 서가는 원래 12번까지뿐인데, 13번이 존재한다." },
     pressed_flower: { name: "책 속에 눌린 마른 꽃",   desc: "오래된 책장 사이에서 떨어진, 바싹 마른 꽃 한 송이. 누군가의 책갈피였던 듯하다." },
     ledger:         { name: "도서 대장",              desc: "도서관 전체 대출·반납을 적은 낡은 대장. 마지막 장이 칼로 도려내진 채 비어 있다." },
@@ -38,7 +39,7 @@ window.GameData._cases.school_library = {
     requiredClues: 4,
     solution: ["overdue_card", "shelf_label", "forbidden_book"],
     hint: "흩어진 단서가 아직 하나로 맞물리지 않는다. '있을 수 없는 자리'와 그 애가 마지막으로 남긴 '기록'을 잇는 단서를 다시 보라.",
-    truth: "30년 전, 한 학생이 도서관 깊은 서고에서 사라졌다. 학교는 그 일을 단순 가출로 처리해 조용히 은폐했다.\n반납되지 않은 대출카드, 있을 수 없는 13번 서가 표찰, 그리고 그 애 이름이 마지막으로 적힌 금서가 묻어 둔 진실을 가리킨다.\n밤마다 불 꺼진 도서관에 생겨나는 열세 번째 서가는, 다른 어디도 아닌 — 그 애가 갇힌 자리다.\n그 애는 30년째, 누군가 자신을 그 서가에서 찾아내 주기를 기다리고 있다."
+    truth: "20년 전, 한 학생이 도서관 깊은 서고에서 사라졌다. 학교는 그 일을 단순 가출로 처리해 조용히 은폐했다.\n반납되지 않은 대출카드, 있을 수 없는 13번 서가 표찰, 그리고 그 애 이름이 마지막으로 적힌 금서가 묻어 둔 진실을 가리킨다.\n밤마다 불 꺼진 도서관에 생겨나는 열세 번째 서가는, 다른 어디도 아닌 — 그 애가 갇힌 자리다.\n그 애는 20년째, 누군가 자신을 그 서가에서 찾아내 주기를 기다리고 있다."
   },
 
   spots: {
@@ -59,7 +60,7 @@ window.GameData._cases.school_library = {
           check: {
             stat: "관찰", difficulty: -5,
             crit:    { log: "카드 더미 맨 밑에서 반납란만 텅 빈 대출카드 한 장을 찾아낸다. 한 학생이 빌린 채, 끝내 돌려주지 못했다. [단서: 반납되지 않은 대출카드]", effects: [{ type: "clue", case: "school_library", id: "overdue_card" }] },
-            success: { log: "반납되지 않은 대출카드를 발견했다. 반납란만 30년째 비어 있다. [단서: 반납되지 않은 대출카드]", effects: [{ type: "clue", case: "school_library", id: "overdue_card" }] },
+            success: { log: "반납되지 않은 대출카드를 발견했다. 반납란만 20년째 비어 있다. [단서: 반납되지 않은 대출카드]", effects: [{ type: "clue", case: "school_library", id: "overdue_card" }] },
             fail:    { log: "먼지만 풀썩인다. 재채기 끝에, 등 뒤 서가에서 책 한 권이 툭 떨어진 것 같다.", effects: [{ type: "stat", stat: "이성", delta: -2 }] }
           }
         },
@@ -108,7 +109,7 @@ window.GameData._cases.school_library = {
 
     /* 서고 — 열세 번째 서가 (library_open 필요) */
     school_library_stacks: {
-      id: "school_library_stacks",
+      id: "school_library_stacks", awaken: 4,
       location: "서고 — 열세 번째 서가",
       text: "도서 대장이 가리킨 끝에서, 도면에도 없는 서가가 어둠 속에 솟아 있다. '13'. 다른 서가보다 한 뼘 더 깊고, 한 뼘 더 차갑다. 책등 사이로, 누군가의 숨결 같은 바람이 새어 나온다.",
       textVariants: {

@@ -17,7 +17,8 @@ window.GameData._cases.village_fog = {
   meta: {
     id: "village_fog",
     episode: "village",
-    name: "안개숲 — 나가지 못하는 길",
+    name: "안개숲의 등불 행렬",
+    rumor: "마을을 둘러싼 안개숲엔 밤마다 등불 행렬이 떠돈다. 그 불빛을 따라 들어선 이는 길을 잃고, 어느새 엉뚱한 곳을 가리키는 이정표를 헤매다 — 두 번 다시 숲을 나오지 못한다.",
     persons: ["안개숲에서 길 잃은 외지인", "이정표를 돌려놓은 자들"],
     location: "마을을 둘러싼 안개숲",
     difficulty: "상",
@@ -108,7 +109,7 @@ window.GameData._cases.village_fog = {
 
     /* 숲 깊은 곳 (부적을 뽑아 안개가 열려야 진입) */
     village_fog_deep: {
-      id: "village_fog_deep",
+      id: "village_fog_deep", awaken: 4,
       location: "숲 깊은 곳",
       text: "봉인이 풀리자 안개가 갈라지고, 여태 보이지 않던 숲의 속살이 드러난다. 나무 뒤마다 누군가 오래 머문 흔적 — 눌린 풀, 식은 담뱃대, 마을 쪽을 향한 발자국들.",
       textVariants: {

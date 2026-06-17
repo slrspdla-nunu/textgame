@@ -18,6 +18,7 @@ window.GameData._cases.school_science = {
     id: "school_science",
     episode: "school",
     name: "과학실의 인체모형",
+    rumor: "밤이면 과학실 인체모형이 자리를 옮긴다. 그 텅 빈 눈과 마주친 학생은, 다음 날 모형의 빈자리를 대신 채우게 된다.",
     persons: ["인체모형이 된 학생", "준비실의 그림자"],
     location: "본관 3층 과학실",
     difficulty: "상",
@@ -29,7 +30,7 @@ window.GameData._cases.school_science = {
     model_part:    { name: "인체모형의 빠진 부속",  desc: "인체모형에서 떨어져 나온 부속. 밤마다 위치가 바뀌는 듯, 어제와 놓인 자리가 다르다." },
     formaldehyde:  { name: "포르말린 표본 병",      desc: "누렇게 변색된 포르말린 표본 병. 오래되어 섬뜩하지만, 사건과는 무관해 보인다." },
     scratch_floor: { name: "바닥에 끌린 자국",      desc: "과학실 바닥에 길게 패인 자국. 무언가를 질질 끌고 간 흔적이 준비실 쪽으로 이어진다." },
-    lab_journal:   { name: "실험 일지",            desc: "30년 전 과학부 실험 일지. 마지막 장에 한 학생의 사고와, 그것을 '덮으라'는 지시가 적혀 있다." },
+    lab_journal:   { name: "실험 일지",            desc: "20년 전 과학부 실험 일지. 마지막 장에 한 학생의 사고와, 그것을 '덮으라'는 지시가 적혀 있다." },
     name_tag:      { name: "실내화에 적힌 이름표",  desc: "준비실 구석에서 발견한 낡은 실내화. 안쪽에 한 학생의 이름이 또렷이 적혀 있다." }
   },
 
@@ -38,7 +39,7 @@ window.GameData._cases.school_science = {
     requiredClues: 4,
     solution: ["model_part", "scratch_floor", "name_tag"],
     hint: "흩어진 단서가 아직 하나로 맞물리지 않는다. 모형이 '왜 움직이는지'와 준비실에 남은 '이름'을 잇는 단서를 다시 보라.",
-    truth: "30년 전, 한 학생이 과학실에서 사고로 죽었다.\n학교는 그 죽음을 덮기 위해, 시신과 사건을 표본과 모형 사이에 숨겨 은폐했다.\n밤마다 위치가 바뀌는 모형 부속, 무언가를 끈 바닥 자국, 준비실에 남은 그 애의 이름표가 진실을 가리킨다.\n밤마다 복도를 걷는 인체모형은, 자기 자리로 돌아가려는 그 애다."
+    truth: "20년 전, 한 학생이 과학실에서 사고로 죽었다.\n학교는 그 죽음을 덮기 위해, 시신과 사건을 표본과 모형 사이에 숨겨 은폐했다.\n밤마다 위치가 바뀌는 모형 부속, 무언가를 끈 바닥 자국, 준비실에 남은 그 애의 이름표가 진실을 가리킨다.\n밤마다 복도를 걷는 인체모형은, 자기 자리로 돌아가려는 그 애다."
   },
 
   spots: {
@@ -50,7 +51,7 @@ window.GameData._cases.school_science = {
       textVariants: {
         confused: "인체모형의 고개가, 어느새 당신 쪽으로 돌아가 있다. 분명 아까는 문을 보고 있었는데."
       },
-      onEnter: [{ type: "stat", stat: "이성", delta: -2 }],
+      onEnter: [{ type: "stat", stat: "이성", delta: -2 }, { type: "item", item: "silver_knife" }],
       choices: [
         {
           id: "examine_model",
@@ -108,7 +109,7 @@ window.GameData._cases.school_science = {
 
     /* 준비실 (실험 일지 필요) */
     school_science_prep: {
-      id: "school_science_prep",
+      id: "school_science_prep", awaken: 4,
       location: "준비실",
       text: "비좁고 캄캄한 준비실. 깨진 비커와 약품 냄새, 그리고 구석에 쌓인 잡동사니. 끌린 자국은 이 방 한가운데서 뚝 끊겨 있다. 손전등을 비추자 — 먼지 더미 사이로 작고 낡은 무언가가 보인다.",
       textVariants: {

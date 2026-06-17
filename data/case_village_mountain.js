@@ -17,7 +17,8 @@ window.GameData._cases.village_mountain = {
   meta: {
     id: "village_mountain",
     episode: "village",
-    name: "산신당 — 금단의 사당",
+    name: "산이 부르는 소리",
+    rumor: "뒷산에서, 제 이름을 부르는 소리가 들린다고 한다. 그 소리에 홀려 산을 오른 이는, 산신당 너머로 사라져 흔적조차 남기지 않는다.",
     persons: ["산신을 섬기는 마을", "제물이 된 사람들"],
     location: "마을 뒷산 산신당",
     difficulty: "상",
@@ -34,7 +35,7 @@ window.GameData._cases.village_mountain = {
   },
 
   deduction: {
-    question: "마을이 뒷산에 모시는 '검은 산신'의 정체와, 그것이 요구하는 것은?",
+    question: "뒷산에서 사람을 홀려 부른다는 그 소리와, 소리를 좇아 사라진 이들의 행방은?",
     requiredClues: 4,
     solution: ["black_idol", "bone_offering", "prayer_cloth"],
     hint: "마을이 '무엇에게' 빌었고, 그 대가로 제단에 '무엇을' 올렸는지를 잇는 단서를 다시 보라.",
@@ -108,7 +109,7 @@ window.GameData._cases.village_mountain = {
 
     /* 산신당 내부 (놋방울로 빗장이 풀려야 진입) */
     village_mountain_shrine: {
-      id: "village_mountain_shrine",
+      id: "village_mountain_shrine", awaken: 4,
       location: "산신당 내부",
       text: "비좁고 캄캄한 사당 안. 향내와 비릿한 피 냄새가 뒤엉켜 코를 찌른다. 한가운데 검은 제단이 놓이고, 그 위로 무언가 하얗게 가지런히 늘어서 있다.",
       textVariants: {

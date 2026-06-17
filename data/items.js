@@ -9,7 +9,8 @@ window.GameData = window.GameData || {};
 window.GameData.items = {
   flashlight: {
     name: "손전등",
-    desc: "예비 건전지 두 짝과 함께. 깜빡이지만, 어둠 속을 잠시 밝힐 수 있다.",
+    desc: "예비 건전지 두 짝과 함께. 깜빡이지만, 어둠 속을 잠시 밝힐 수 있다. (소지: 관찰 판정 +5)",
+    edge: { stat: "관찰", bonus: 5 },
     use: {
       log: "손전등으로 주위를 훑는다. 좁은 빛줄기가 어둠 한 자락을 잠시 걷어 낸다.",
       effects: [{ type: "flag", flag: "lit_flashlight" }],
@@ -29,7 +30,7 @@ window.GameData.items = {
 
   notebook: {
     name: "수첩",
-    desc: "조사 기록을 적는 낡은 수첩. 모은 단서와 추리는 오른쪽 '사건 수첩'에 정리된다.",
+    desc: "조사 기록을 적는 낡은 수첩. 모은 단서와 추리는 오른쪽 '사건 기록 보관소'에 정리된다.",
     use: {
       log: "수첩을 펼쳐 지금까지의 메모를 천천히 훑는다.",
       effects: [],
@@ -37,15 +38,61 @@ window.GameData.items = {
     }
   },
 
+  /* ----- 장비(조사 중 획득) — 최종 대면에서 위력을 발휘한다 ----- */
+  silver_knife: {
+    name: "은제 나이프",
+    desc: "은으로 벼린 낡은 단검. 과학 준비실 표본장 깊숙이 숨겨져 있었다. 원혼·사령 같은 것에게 유독 깊이 박힌다고 전해진다.",
+    combat: { vs: ["원혼형"], potency: 26, note: "최종 대면(원혼형)에서 추가 피해" },
+    use: {
+      log: "은빛 날을 고쳐 쥔다. 손잡이의 차가운 무게가, 묘하게 마음을 다잡아 준다.",
+      effects: [], consume: false
+    }
+  },
+  camera: {
+    name: "낡은 필름 카메라",
+    desc: "실종된 외지인이 폐가에 남긴 카메라. 마지막 한 컷에 담긴 '마을의 얼굴들'이, 그대로 증거가 된다.",
+    combat: { vs: ["괴이형"], note: "최종 대면에서 결정적 증거로 제시 가능" },
+    use: {
+      log: "뷰파인더를 들여다본다. 마지막 한 컷에, 굳은 얼굴들이 이쪽을 보고 있다.",
+      effects: [], consume: false
+    }
+  },
+
   recorder: {
     name: "녹음기",
-    desc: "괴담을 더 또렷이 담아낸다. 지니고 있으면 수집 판정에 도움이 된다.",
+    desc: "현장의 소리와 흔적을 또렷이 담아낸다. 지니고 있으면 단서를 놓치지 않는다. (소지: 관찰 판정 +8)",
+    edge: { stat: "관찰", bonus: 8 },
     use: {
-      // 사용형이 아니라 '소지 효과' 안내용. (수집 판정 보정은 씬 데이터의 difficulty 로 반영)
       log: "녹음기의 붉은 불이 들어와 있다. 무엇이든, 담아낼 준비가 됐다.",
       effects: [],
       consume: false
     }
+  },
+
+  /* ----- 특화 장비(소지 보정) — 캐릭터 생성에서 선택 ----- */
+  magnifier: {
+    name: "낡은 돋보기",
+    desc: "흐릿한 자국도 또렷이 키워 보여 준다. (소지: 관찰 판정 +10)",
+    edge: { stat: "관찰", bonus: 10 },
+    use: { log: "돋보기를 들어 주위를 살핀다. 놓쳤던 결이 하나둘 도드라진다.", effects: [], consume: false }
+  },
+  rosary: {
+    name: "호신용 묵주",
+    desc: "한 알 한 알 굴리면, 치미는 두려움이 한 결 가라앉는다. (소지: 담력 판정 +10)",
+    edge: { stat: "담력", bonus: 10 },
+    use: { log: "묵주를 천천히 굴린다. 쿵쾅이던 가슴이 조금, 잦아든다.", effects: [], consume: false }
+  },
+  boots: {
+    name: "군용 완력 보호대",
+    desc: "거친 몸싸움과 버티기를 받쳐 준다. (소지: 체력 판정 +10)",
+    edge: { stat: "체력", bonus: 10 },
+    use: { log: "보호대의 끈을 단단히 조인다. 몸이, 한결 든든하다.", effects: [], consume: false }
+  },
+  clover: {
+    name: "네잎클로버",
+    desc: "말라 비틀어졌지만, 어쩐지 위기마다 한 번씩 운이 따른다. (소지: 행운 판정 +10)",
+    edge: { stat: "행운", bonus: 10 },
+    use: { log: "주머니 속 네잎클로버를 매만진다. 근거 없는 안도가 스친다.", effects: [], consume: false }
   },
 
   charm: {

@@ -382,7 +382,10 @@ html, body {
   overflow-y: auto;
   font-family: "Nanum Myeongjo", "Batang", "바탕", Georgia, serif;
   line-height: 1.85;
+  scrollbar-width: none;          /* 스크롤바 숨김(스크롤은 유지) — Firefox */
+  -ms-overflow-style: none;       /* 구 Edge/IE */
 }
+.tale-card .body::-webkit-scrollbar { width: 0; height: 0; display: none; }  /* Chrome/Safari */
 .tale-card h1 { font-family: "Nanum Myeongjo", "Batang", "바탕", Georgia, serif; }
 
 /* ---------- ⑥ 주사위 로그 ---------- */
@@ -393,7 +396,10 @@ html, body {
   max-height: 260px;
   overflow-y: auto;
   font-size: 14px;
+  scrollbar-width: none;          /* Firefox: 스크롤바 숨김(스크롤은 유지) */
+  -ms-overflow-style: none;       /* 구 Edge/IE */
 }
+.dicelog::-webkit-scrollbar { width: 0; height: 0; display: none; }  /* Chrome/Safari */
 .dicelog li {
   display: flex;
   align-items: baseline;
@@ -458,6 +464,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  overflow-y: auto;            /* 카드가 화면보다 길면 오버레이도 스크롤 */
   background: rgba(6,7,10,0.92);
   backdrop-filter: blur(3px);
 }
@@ -465,12 +472,17 @@ html, body {
 .overlay-card {
   max-width: 560px;
   width: 100%;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);  /* 모바일 주소창 보정 */
+  overflow-y: auto;                 /* 내용이 길면 카드 안에서 스크롤(스크롤바는 숨김) */
+  scrollbar-width: none; -ms-overflow-style: none;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 32px;
   text-align: center;
 }
+.overlay-card::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .overlay-card h1 { color: var(--accent); margin: 0 0 6px; font-size: 30px; }
 .overlay-card .sub { color: var(--text-dim); margin: 0 0 22px; font-size: 14px; }
 
@@ -489,6 +501,49 @@ html, body {
 .mode-btn.on small { color: var(--accent-soft); }
 .mode-btn[data-mode="hard"].on { border-color: var(--danger); background: rgba(178,58,74,0.12); color: #e2738a; }
 .mode-btn[data-mode="hard"].on small { color: #b5707d; }
+.char-row { margin-top: 8px; }
+
+/* ===== 캐릭터 만들기 ===== */
+.char-create { max-width: 560px; text-align: left; }
+.char-create h1, .char-create .sub { text-align: center; }
+.cc-section { margin: 16px 0; }
+.cc-section-title { font-size: 13px; letter-spacing: .08em; color: var(--text-dim); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.cc-remain { font-size: 12px; color: #e2a05a; border: 1px solid #5d4d2a; border-radius: 999px; padding: 1px 9px; }
+.cc-remain.done { color: var(--ok); border-color: #2f5d3a; }
+.cc-stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.cc-stat:last-child { border-bottom: none; }
+.cc-stat-head { min-width: 0; }
+.cc-stat-name { font-weight: 700; color: var(--text); }
+.cc-stat-desc { display: block; font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+.cc-stepper { display: flex; align-items: center; gap: 10px; flex: none; }
+.cc-step {
+  width: 30px; height: 30px; border-radius: 7px; cursor: pointer;
+  background: #15161d; border: 1px solid var(--border); color: var(--text); font-size: 17px; line-height: 1;
+}
+.cc-step:hover:not([disabled]) { border-color: var(--accent-soft); }
+.cc-step[disabled] { opacity: .3; cursor: default; }
+.cc-stat-val {
+  width: 46px; text-align: center; font-weight: 700; color: var(--accent); font-size: 15px;
+  font-family: inherit; background: #15161d; border: 1px solid var(--border); border-radius: 7px;
+  padding: 5px 2px; -moz-appearance: textfield;
+}
+.cc-stat-val:focus { outline: none; border-color: var(--accent); }
+.cc-stat-val::-webkit-outer-spin-button, .cc-stat-val::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cc-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cc-item {
+  text-align: left; cursor: pointer; padding: 9px 11px; border-radius: 8px;
+  background: var(--bg-panel-2); border: 1px solid var(--border); color: var(--text); font-family: inherit;
+  transition: border-color .12s, background .12s;
+}
+.cc-item:hover { border-color: var(--accent-soft); }
+.cc-item.on { border-color: var(--accent); background: rgba(201,164,90,0.10); }
+.cc-item-name { display: block; font-weight: 600; font-size: 13.5px; color: var(--text); }
+.cc-item.on .cc-item-name { color: var(--accent); }
+.cc-item[disabled] { opacity: .4; cursor: default; }
+.cc-edge { margin-left: 6px; font-size: 10.5px; font-weight: 600; color: #e2a05a; border: 1px solid #5d4d2a; border-radius: 999px; padding: 1px 6px; vertical-align: middle; }
+.cc-item.on .cc-edge { color: var(--accent); border-color: var(--accent-soft); }
+.cc-item-desc { display: block; font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; }
+@media (max-width: 768px) { .cc-items { grid-template-columns: 1fr; } }
 .overlay-card .ending-tag {
   display: inline-block;
   font-size: 12px;
@@ -801,6 +856,24 @@ html, body {
 }
 @keyframes lungeDark { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
 
+/* 하드 선택 스케어 — 붉은 심장박동 암전(추격 느낌). 2박자 ≈ 1.4s.
+   #game(변형됨) 밖 body에 얹는 전용 레이어 → transform에 안 갇혀 처음부터 viewport 전체. */
+.hard-flash {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 26%, rgba(150,12,20,0.6) 120%);
+  animation: hardPulse 0.7s ease-out 2;   /* 두 번 — 날카로운 thump */
+}
+@keyframes hardPulse { 0% { opacity: .06; } 28% { opacity: .95; } 55% { opacity: .1; } 100% { opacity: .04; } }
+
+/* 임팩트 플릭 — 화면이 순간 어두워졌다 돌아온다(filter = paint-only, 레이아웃 점프 없음) */
+.game.hardflick { animation: hardFlick 0.5s ease-out; }
+@keyframes hardFlick {
+  0% { filter: none; }
+  12% { filter: brightness(0.45) contrast(1.15) saturate(0.7); }
+  55% { filter: brightness(1.04); }
+  100% { filter: none; }
+}
+
 /* 속삭임 텍스트 */
 .story .whisper { color: #8aa0b4; font-style: italic; letter-spacing: 0.04em; }
 
@@ -811,6 +884,7 @@ html, body {
   .game.chasing .layout { animation: none; }
   .game.lunge { animation: none; }
   .game.lunge::after { animation: none; opacity: 0; }
+  .game.hardflick { animation: none; filter: none; }
   .story.typing::after { display: none; }
   .game[data-sanity] .story { animation: none; }
 }
@@ -845,6 +919,11 @@ html, body {
   .game.chasing #fx-vignette    { box-shadow: inset 0 0 88px 10px rgba(0,0,0,0.6); }
   /* 관리자 패널: 좁은 화면에서 전체 폭 (id 선택자로 기본 규칙보다 우선) */
   #admin-panel { width: 100%; max-width: 100%; }
+
+  /* 난이도 선택: 좁은 화면에서 라벨이 버튼 옆에 끼어 어긋나는 것 방지 →
+     '난이도' 라벨은 한 줄 전체, 이지/하드는 같은 너비로 나란히. */
+  .mode-select .mode-q { width: 100%; text-align: center; margin: 0 0 2px; align-self: auto; margin-right: 0; }
+  .mode-btn { min-width: 0; flex: 1 1 0; }
 }
 
 /* =========================================================
@@ -959,8 +1038,13 @@ input.adm-stat, input.adm-num, select.adm-sel {
 /* =========================================================
    사건 수첩(조사형) + 단서 + 추리
    ========================================================= */
-/* 사건 수첩 목록: 너무 길어지지 않도록 높이 제한 + 스크롤 */
-.tales { max-height: min(64vh, 620px); overflow-y: auto; }
+/* 사건 수첩 목록: 너무 길어지지 않도록 높이 제한 + 스크롤(스크롤바는 숨기고 스크롤 기능만) */
+.tales {
+  max-height: min(64vh, 620px); overflow-y: auto;
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* 구 Edge/IE */
+}
+.tales::-webkit-scrollbar { width: 0; height: 0; display: none; }  /* Chrome/Safari */
 
 .case-card {
   list-style: none;
@@ -1022,7 +1106,12 @@ input.adm-stat, input.adm-num, select.adm-sel {
 .case-need { display: block; font-size: 12px; color: var(--text-dim); text-align: center; padding: 4px 0; }
 
 /* 보관소 — 사건 개요 / 진행도 / 관련 인물 */
-.case-overview { font-size: 12.5px; color: var(--text); margin: 2px 0 6px; line-height: 1.5; }
+.case-rumor {
+  font-size: 12.5px; color: #c6b9a0; line-height: 1.65; margin: 2px 0 9px;
+  padding: 8px 10px; background: rgba(122,22,34,0.07);
+  border: 1px solid #3a2730; border-left: 2px solid var(--blood, #7a1622); border-radius: 6px;
+}
+.case-overview { font-size: 12.5px; color: var(--text); margin: 6px 0; line-height: 1.5; }
 .case-progress, .case-persons { font-size: 12px; color: var(--text-dim); margin: 5px 0; line-height: 1.5; }
 .case-field {
   display: inline-block; font-size: 10.5px; letter-spacing: .05em;
@@ -1058,6 +1147,60 @@ input.adm-stat, input.adm-num, select.adm-sel {
 .core-blank { font-size: 12px; color: var(--text-dim); margin: 4px 0 0; font-style: italic; }
 .core-foot { font-size: 12px; color: var(--text-dim); margin: 8px 0 0; }
 .core-foot.ready { color: var(--accent); }
+.core-weak { font-size: 12px; color: #e2a0a0; margin: 9px 0 0; line-height: 1.55; }
+.core-weak .case-field { color: #e2738a; border-color: #5d2a34; }
+.core-weak-src { color: #9a7d82; font-style: italic; font-size: 11px; }
+
+/* 조사관 파일 — 관측도 접근(75)+ 에서 보관소에 침범하듯 생겨나는 카드 */
+.observer-card {
+  list-style: none; margin: 0 0 12px; padding: 12px 13px;
+  background: linear-gradient(180deg, rgba(20,8,12,0.55), rgba(12,12,16,0.5));
+  border: 1px solid #4a2530; border-left: 3px solid #b23a4a;
+  border-radius: 8px;
+  text-shadow: 0.6px 0 rgba(178,58,74,0.35), -0.6px 0 rgba(90,140,170,0.28);
+}
+.observer-card.caught { border-left-color: #ff5252; background: linear-gradient(180deg, rgba(40,8,14,0.6), rgba(12,12,16,0.5)); }
+.observer-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.observer-tag {
+  flex: none; font-size: 10px; letter-spacing: .14em; color: #e2738a;
+  border: 1px solid #5d2a34; border-radius: 999px; padding: 2px 8px;
+}
+.observer-title { font-size: 14px; font-weight: 700; color: #e6c0c6; }
+.observer-card.caught .observer-title { color: #ff7a7a; }
+.observer-blurb { font-size: 12.5px; color: var(--text-dim); margin: 0 0 9px; font-style: italic; line-height: 1.5; }
+.observer-lines { list-style: none; margin: 4px 0 0; padding: 0; }
+.observer-lines li {
+  font-size: 12px; color: #cbb0b4; line-height: 1.6; padding: 3px 0 3px 12px; position: relative;
+}
+.observer-lines li::before { content: "›"; position: absolute; left: 2px; color: #b23a4a; }
+
+/* 주체의 발화(voice) — 환청 로그를 속삭임체로 구분 */
+.dicelog .event.voice .log-voice {
+  display: block; color: #c7a9c4; font-style: italic; letter-spacing: 0.03em;
+  text-shadow: 0.6px 0 rgba(178,58,74,0.3), -0.6px 0 rgba(120,150,180,0.25);
+}
+
+/* 분위기 오염 — 관측도가 높을수록 본문 글자가 미세하게 어긋난다(정적, 모션 없음) */
+.game[data-aware="approached"] .story { text-shadow: 0.6px 0 rgba(178,58,74,0.22), -0.6px 0 rgba(90,140,170,0.18); }
+.game[data-aware="caught"] .story    { text-shadow: 1px 0 rgba(178,58,74,0.34), -1px 0 rgba(90,140,170,0.28); }
+
+/* 인물 실종 — 주체가 기록에서 관련 인물을 지운다(접근:취소선/포착:완전 소실) */
+.case-persons .person { color: var(--text-dim); }
+.case-persons.tampered { color: #b08a90; }
+.case-persons .person.fading s { color: #8a6a70; text-decoration-color: #b23a4a; }
+.case-persons .person .gone-tag { color: #b23a4a; font-size: 11px; letter-spacing: .02em; }
+.case-persons .person.gone .redact {
+  color: transparent; background: #2a1a1e; border-radius: 2px; padding: 0 1px;
+  box-shadow: inset 0 0 0 1px #4a2530; letter-spacing: -1px;
+}
+.person-sep { color: #5a4a4e; }
+
+/* 가벼운 UI 오염 — 포착(100)에서 보관소·관측도 라벨이 미세하게 어긋난다(정적, 모션 없음) */
+.game[data-aware="caught"] #tales-title,
+.game[data-aware="caught"] .aware-tierlabel,
+.game[data-aware="caught"] .aware-desc {
+  text-shadow: 0.8px 0 rgba(178,58,74,0.4), -0.8px 0 rgba(90,140,170,0.32);
+}
 
 /* 추리 오버레이 */
 .deduce-card .ded-guide { color: var(--text-dim); font-size: 14px; margin: 8px 0 14px; }

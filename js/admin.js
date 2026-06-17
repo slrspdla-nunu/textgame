@@ -98,6 +98,9 @@ window.Game.Admin = (function () {
             '<button class="adm-btn" data-act="forceMsg" type="button">메시지</button></div>' +
           '<div class="adm-inline"><select class="adm-sel" id="adm-achase"><option value="">(랜덤 추격)</option>' + chaseOpts + '</select>' +
             '<button class="adm-btn" data-act="forceChase" type="button">추격 발생</button></div>' +
+          '<div class="adm-inline"><span class="adm-q">연출</span>' +
+            '<button class="adm-btn" data-act="fxLunge" type="button">돌진 스케어</button>' +
+            '<button class="adm-btn" data-act="fxShake" type="button">화면 흔들림</button></div>' +
           '<label class="adm-check"><input type="checkbox" data-set="forceHidden"' + (s.forceHidden ? " checked" : "") + '> 환각/이상(히든) 선택지 항상 표시</label>' +
         '</section>' +
 
@@ -142,6 +145,8 @@ window.Game.Admin = (function () {
         E.forceAwarenessChase(v); close();
         break;
       }
+      case "fxLunge": close(); if (window.Game.FX) window.Game.FX.lunge(); break;
+      case "fxShake": close(); if (window.Game.FX) window.Game.FX.shake(); break;
       case "goto": {
         const sid = (panel.querySelector("#adm-sc") || {}).value;
         if (sid) { E.gotoScene(sid); close(); }

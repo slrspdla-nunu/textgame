@@ -46,7 +46,7 @@ window.Game.Engine = (function () {
   }
 
   /* ---------- 시작 / 복원 ---------- */
-  function start(loaded) {
+  function start(loaded, override) {
     pending = null;
     if (loaded) {
       // 세이브된 에피소드로 먼저 전환(라이브 슬롯/콘피그 일치)
@@ -57,13 +57,14 @@ window.Game.Engine = (function () {
       if (!state.clues) state.clues = {};
       if (!state.solvedCases) state.solvedCases = [];
       if (!state.eventsFired) state.eventsFired = [];
+      if (!state.placeEventsFired) state.placeEventsFired = [];
       if (state.moves == null) state.moves = 0;
       if (state.movesSinceEvent == null) state.movesSinceEvent = 0;
       rollSeq = (state.lastRoll && state.lastRoll.seq) || 0;
       emit();
     } else {
       rollSeq = 0;
-      state = S.createInitialState();
+      state = S.createInitialState(override);   // override = 커스텀 캐릭터(스탯·인벤)
       enterScene(state.currentScene, { silentLog: true });
     }
   }
@@ -76,10 +77,20 @@ window.Game.Engine = (function () {
 
     // 이벤트 종료 → 원래 목적지로 복귀 (이때는 이벤트 재발생 금지)
     if (id === "@return") {
+      const endedScene = sceneById(state.currentScene);   // 방금 끝난 이벤트 씬
       id = state.eventReturn || cfg.hubScene || cfg.startScene;
       state.eventReturn = null;
       opts = { noEvent: true };
+      // 이벤트 여운: 분기에서 명시 linger를 안 남겼으면, 씬의 기본 linger(없으면 'shaken')를 남긴다.
+      if (!state.linger || (state.linger.turns || 0) <= 0) {
+        state.linger = (endedScene && endedScene.linger)
+          ? { tag: endedScene.linger.tag, turns: endedScene.linger.turns }
+          : { tag: "shaken", turns: 1 };
+      }
     }
+
+    // 장소 전용 이벤트(그 스팟의 괴담이 직접 손짓) — 무작위 이벤트보다 먼저, 예산과 무관.
+    if (!opts.noEvent && eventEligible(id) && firePlaceEvent(id)) return;
 
     // 돌발 이벤트 트리거
     if (!opts.noEvent && eventEligible(id)) {
@@ -101,7 +112,10 @@ window.Game.Engine = (function () {
   }
 
   /* ---------- 관측도(노출도) 상승/감소 ---------- */
-  const AWARE = { spotEnter: 2, fail: 4, fumble: 8, clue: 4, hubCalm: 4 };
+  // 관측도는 '위험 게이지'가 아니라 '주체가 당신을 인식하는 정도(=관계)'.
+  // 의미 있는 행동만 올린다: 핵심 단서·추리 규명·금지(심층) 장소 진입.
+  // 일반 탐색/대화/실패/비핵심 단서는 올리지 않는다(자유 탐색 보장).
+  const AWARE = { keyClue: 4, deduce: 6, hubCalm: 2 };
   // 사건 스팟인가(거점/정문/복도/종결·이벤트 씬 제외)
   function isCaseScene(id) {
     const sc = sceneById(id);
@@ -110,8 +124,23 @@ window.Game.Engine = (function () {
   function gainAwareness(base) {
     if (!base) return;
     const A = window.Game.Awareness;
-    const mult = (A && A.riseMult) ? A.riseMult(state) : 1;
-    S.applyEffects(state, [{ type: "awareness", delta: Math.round(base * mult) }]);
+    const before = state.awareness || 0;
+    let delta = base;
+    if (base > 0) {                                    // 상승만 난이도 가중(후퇴는 그대로)
+      const mult = (A && A.riseMult) ? A.riseMult(state) : 1;
+      delta = Math.round(base * mult);
+    }
+    let next = before + delta;
+    // 인식 바닥: 한 번 '접근(75)'에 닿으면, 물러서도 '주시(50)' 아래로는 잊혀지지 않는다.
+    if ((state.awarenessSeen || 0) >= 75) next = Math.max(next, 50);
+    S.applyEffects(state, [{ type: "awareness", delta: next - before }]);
+    const now = state.awareness || 0;
+    if (now > (state.awarenessSeen || 0)) state.awarenessSeen = now;
+    // 기록 침범: 처음 '접근(75)'에 닿는 순간, 보관소에 「조사관」 파일이 생긴다(1회 알림).
+    if (now >= 75 && state.flags && !state.flags.observer_filed) {
+      state.flags.observer_filed = true;
+      log({ type: "voice", text: "…사건 기록 보관소에, 없던 파일이 하나 늘어 있다. 「조사관」." });
+    }
   }
   // 환각/히든 선택지 노출: 이성 낮음(혼란/붕괴) OR 관측도 높음(주시 이상)
   function revealsHidden(state) {
@@ -158,13 +187,14 @@ window.Game.Engine = (function () {
     }
     // 그 외: 환청·불길한 메시지(로그 주입, 씬 이동 없음)
     const msg = pick(awareItems("messages").filter(function (m) { return matchInterference(m, type, rank); }));
-    if (msg) log({ type: "event", text: msg.text });
+    if (msg) log({ type: msg.voice ? "voice" : "event", text: msg.text });
     return false;
   }
 
   // 실제 씬 진입(onEnter/사망/엔딩 처리)
   function commitScene(id, opts) {
     opts = opts || {};
+    const prevScene = state.currentScene;
     const sc = sceneById(id);
     if (!sc) {
       // 씬을 못 찾음(데이터 미로딩 등) → 빈 화면에 갇히지 않게 복귀처/거점으로 회복
@@ -175,9 +205,17 @@ window.Game.Engine = (function () {
     }
     state.currentScene = id;
 
-    // 관측도: 사건 스팟에 들어설수록 주체가 인식하고, 거점(계단실)으로 물러서면 한숨 돌린다.
-    if (isCaseScene(id)) gainAwareness(AWARE.spotEnter);
-    else if (id === cfg.hubScene && (state.awareness || 0) > 0) gainAwareness(-AWARE.hubCalm);
+    // 관측도: 거점(계단실)으로 물러서면 한숨 돌린다(약하게). 일반 스팟 진입만으로는 오르지 않는다.
+    if (id === cfg.hubScene && (state.awareness || 0) > 0) gainAwareness(-AWARE.hubCalm);
+    // 금지/심층 장소(awaken 태그) 첫 진입 — 주체의 흔적에 닿아 인식이 깊어진다.
+    if (sc.awaken && state.visited.indexOf(id) === -1) gainAwareness(sc.awaken);
+
+    // 이벤트 여운 감쇠 — 일반 이동으로 새 비이벤트 씬에 들어설 때마다 약해지다 사라진다.
+    // (@return 복귀 씬은 noEvent라 감쇠하지 않음 → 그 장면이 가장 진한 여운)
+    if (state.linger && !opts.noEvent && !sc.event && id !== prevScene) {
+      state.linger.turns -= 1;
+      if (state.linger.turns <= 0) state.linger = null;
+    }
 
     const first = state.visited.indexOf(id) === -1;
     if (first) {
@@ -206,8 +244,28 @@ window.Game.Engine = (function () {
   function eventPool() {
     if (!data.events) return [];
     return Object.keys(data.events).filter(function (eid) {
+      // 장소 전용(at) 이벤트는 무작위 풀에서 제외 — 별도 채널(firePlaceEvent)로만 발동.
+      if (data.events[eid].at) return false;
       return state.eventsFired.indexOf(eid) === -1;
     });
+  }
+
+  /* ---------- 장소 전용 이벤트 ----------
+     스팟 진입 시, 그 스팟(at) 전용 이벤트가 아직 안 떴으면 높은 확률로 발동(예산 무관). */
+  function firePlaceEvent(id) {
+    if (!data.events) return false;
+    const hit = Object.keys(data.events).filter(function (eid) {
+      return data.events[eid].at === id && state.placeEventsFired.indexOf(eid) === -1;
+    });
+    if (!hit.length) return false;
+    const prob = (state.mode === "hard") ? 0.95 : 0.85;
+    if (Math.random() > prob) return false;             // 이번엔 안 뜸 → 재진입 때 다시 기회
+    const eid = hit[0];
+    state.eventReturn = id;
+    state.placeEventsFired.push(eid);
+    state.movesSinceEvent = 0;
+    commitScene(eid, {});
+    return true;
   }
 
   function rollEventTrigger() {
@@ -240,6 +298,8 @@ window.Game.Engine = (function () {
     if (!sc || !sc.choices) return [];
     const force = !!(window.Game.Settings && window.Game.Settings.get("forceHidden"));
     return sc.choices.filter(function (c) {
+      // 1회성 선택지(once): 이미 사용했다면 목록에서 제거(다 쓴 증거 등이 죽은 버튼으로 남지 않게)
+      if (c.once && isChosen(c.id)) return false;
       // 환각/히든 선택지: 이성<40(혼란/붕괴) 또는 관리자 강제표시일 때만 노출
       if ((c.hallucination || c.hidden) && !revealsHidden(state) && !force) return false;
       if (c.requires && !S.checkConditions(state, c.requires)) return false;
@@ -292,7 +352,7 @@ window.Game.Engine = (function () {
       success: res.success,
       crit: res.crit,
       fumble: res.fumble,
-      text: "[" + res.stat + "] " + res.roll + " / " + res.target + " → " + Dice.label(res)
+      text: "[" + res.stat + "] " + res.roll + " / " + res.target + (res.gearBonus ? " (장비 +" + res.gearBonus + ")" : "") + " → " + Dice.label(res)
     });
 
     // 일반 실패 + 행운 충분 + 첫 굴림이면 재굴림 제안
@@ -333,9 +393,6 @@ window.Game.Engine = (function () {
       S.applyEffects(state, [{ type: "stat", stat: "이성", delta: -cfg.dice.fumblePenalty }]);
       log({ type: "event", text: "펌블! 정신이 크게 흔들린다. (이성 -" + cfg.dice.fumblePenalty + ")" });
     }
-    // 관측도: 판정 실패·펌블은 흔적/소란을 남겨 주체에게 더 노출된다.
-    if (res.fumble) gainAwareness(AWARE.fumble);
-    else if (!res.success) gainAwareness(AWARE.fail);
     applyOutcome(branch || {});
   }
 
@@ -344,8 +401,13 @@ window.Game.Engine = (function () {
   function applyOutcome(outcome) {
     if (outcome.log) log({ type: "event", text: outcome.log });
     if (outcome.effects) S.applyEffects(state, outcome.effects);
-    // 관측도: 단서를 캐낼수록 주체가 당신의 접근을 알아챈다.
-    if (outcome.effects && outcome.effects.some(function (e) { return e.type === "clue"; })) gainAwareness(AWARE.clue);
+    // 관측도: '핵심 단서(정답 조합)'를 캐낼 때만 — 진실에 다가설수록 주체가 당신을 알아챈다.
+    if (outcome.effects) outcome.effects.forEach(function (e) {
+      if (e.type !== "clue" || !e.case || !e.id) return;
+      const cs = data.cases && data.cases[e.case];
+      const sol = (cs && cs.deduction && cs.deduction.solution) || [];
+      if (sol.indexOf(e.id) >= 0) gainAwareness(AWARE.keyClue);
+    });
     if (checkDeath()) return;
     if (outcome.goto) enterScene(outcome.goto);
     else emit();
@@ -473,7 +535,7 @@ window.Game.Engine = (function () {
     const msgs = (ae && ae.messages) || [];
     if (!msgs.length || !state) return;
     const m = (idx != null && msgs[idx]) ? msgs[idx] : msgs[Math.floor(Math.random() * msgs.length)];
-    if (m) { log({ type: "event", text: m.text }); emit(); }
+    if (m) { log({ type: m.voice ? "voice" : "event", text: m.text }); emit(); }
   }
   function forceAwarenessChase(id) {
     const ae = window.GameData.awarenessEvents;
@@ -517,6 +579,7 @@ window.Game.Engine = (function () {
       if (state.solvedCases.indexOf(caseId) === -1) state.solvedCases.push(caseId);
       state.flags[caseId + "_solved"] = true;   // 예: music_piano_solved
       log({ type: "event", text: "[추리 성공] 「" + c.name + "」의 진실을 규명했다." });
+      gainAwareness(AWARE.deduce);               // 진실 규명 — 주체가 당신을 또렷이 인식한다
       emit();
       return { ok: true, truth: c.deduction.truth };
     }

@@ -38,6 +38,65 @@
   let chosenMode = "easy";
   function applyMode() { GameData.config.startMode = chosenMode; }
 
+  /* ---------- 커스텀 캐릭터 — null=기본 조사관, 아니면 {stats, inventory} ---------- */
+  let chosenChar = null;
+  let draftStats = null, draftItems = null;   // 캐릭터 생성 중 작업본
+  function statSum(s) { return cfg.statOrder.reduce(function (a, k) { return a + (s[k] || 0); }, 0); }
+  function openCharCreate() {
+    const cc = cfg.charCreate;
+    if (chosenChar) { draftStats = Object.assign({}, chosenChar.stats); draftItems = chosenChar.inventory.slice(); }
+    // 기본 로드아웃 = 풀 앞 6종(기본 캐릭터 장비)에서 시작 → 거기서 교체.
+    else { draftStats = Object.assign({}, cfg.initialStats); draftItems = cc.itemPool.slice(0, cc.maxItems); }
+    showCharCreate();
+  }
+
+  /* ---------- 캐릭터 생성 화면 (포인트 배분 + 장비 선택) ---------- */
+  function showCharCreate() {
+    const cc = cfg.charCreate;
+    const items = window.GameData.items || {};
+    const remaining = cc.statBudget - statSum(draftStats);
+    const statRows = cfg.statOrder.map(function (k) {
+      const v = draftStats[k] || 0;
+      const canDec = v > cc.statMin, canInc = v < cc.statMax && remaining > 0;
+      return '<div class="cc-stat">' +
+        '<div class="cc-stat-head"><span class="cc-stat-name">' + k + '</span>' +
+          '<span class="cc-stat-desc">' + (cfg.statDesc[k] || "") + '</span></div>' +
+        '<div class="cc-stepper">' +
+          '<button class="cc-step" data-stat-dec="' + k + '"' + (canDec ? "" : " disabled") + '>−</button>' +
+          '<input class="cc-stat-val" type="number" inputmode="numeric" data-stat-input="' + k + '" value="' + v + '" min="' + cc.statMin + '" max="' + cc.statMax + '" />' +
+          '<button class="cc-step" data-stat-inc="' + k + '"' + (canInc ? "" : " disabled") + '>+</button>' +
+        '</div></div>';
+    }).join("");
+    const full = draftItems.length >= cc.maxItems;
+    const itemToggles = cc.itemPool.map(function (id) {
+      const it = items[id] || {}; const on = draftItems.indexOf(id) >= 0;
+      const edge = it.edge ? '<span class="cc-edge">' + it.edge.stat + ' +' + it.edge.bonus + '</span>' : "";
+      const lock = (!on && full);   // 상한 도달 → 미선택 항목 비활성
+      return '<button class="cc-item' + (on ? " on" : "") + '" data-item-toggle="' + id + '"' + (lock ? " disabled" : "") + '>' +
+        '<span class="cc-item-name">' + (on ? "✓ " : "") + (it.name || id) + edge + '</span>' +
+        '<span class="cc-item-desc">' + (it.desc || "") + '</span></button>';
+    }).join("");
+    const canStart = remaining === 0;
+    UI.showOverlay(
+      '<div class="overlay-card char-create">' +
+        '<h1>캐릭터 만들기</h1>' +
+        '<p class="sub">스탯을 배분하고(남은 점수 0까지), 챙길 장비를 고르세요.</p>' +
+        '<div class="cc-section">' +
+          '<div class="cc-section-title">스탯 <span class="cc-remain' + (canStart ? " done" : "") + '">남은 점수 ' + remaining + '</span></div>' +
+          statRows +
+        '</div>' +
+        '<div class="cc-section">' +
+          '<div class="cc-section-title">시작 장비 <small>(' + draftItems.length + ' / ' + cc.maxItems + ')</small></div>' +
+          '<div class="cc-items">' + itemToggles + '</div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn" data-char-back="1">‹ 뒤로</button>' +
+          '<button class="btn-primary" data-char-done="1"' + (canStart ? "" : " disabled") + '>이 캐릭터로 ✓</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   /* ---------- 시작 화면 (에피소드 선택) ---------- */
   function showStartScreen() {
     const Episodes = G.Episodes;
@@ -60,6 +119,15 @@
         '<button class="mode-btn' + (chosenMode === "hard" ? " on" : "") + '" data-mode="hard">하드 <small>거센 방해·추격</small></button>' +
       '</div>';
 
+    const charRow =
+      '<div class="mode-select char-row">' +
+        '<span class="mode-q">캐릭터</span>' +
+        '<button class="mode-btn' + (chosenChar ? "" : " on") + '" data-char-default="1">기본 조사관 <small>세계관 주인공</small></button>' +
+        '<button class="mode-btn' + (chosenChar ? " on" : "") + '" data-char-open="1">' +
+          (chosenChar ? '내 캐릭터 ✓ <small>수정</small>' : '직접 만들기 <small>스탯·장비</small>') +
+        '</button>' +
+      '</div>';
+
     const cont = hasSave
       ? '<div class="actions"><button class="btn-primary" data-start="load">이어하기</button></div>'
       : "";
@@ -69,6 +137,7 @@
         '<h1>괴담 조사관</h1>' +
         '<p class="sub">하룻밤의 조사 — 에피소드를 골라 사건의 근원을 추적하라</p>' +
         modeRow +
+        charRow +
         '<div class="ep-list">' + cards + '</div>' +
         cont +
       '</div>'
@@ -102,6 +171,20 @@
 
   /* ---------- 오버레이 버튼 (시작/엔딩 공용) ---------- */
   function bindOverlay() {
+    // 스탯 직접 입력(숫자 클릭→타이핑) — 포커스 아웃/Enter 시 적용. 범위·예산 내로 클램프.
+    document.getElementById("overlay").addEventListener("change", function (e) {
+      const inp = e.target.closest("[data-stat-input]");
+      if (!inp || !draftStats) return;
+      const cc = cfg.charCreate;
+      const k = inp.dataset.statInput;
+      const remaining = cc.statBudget - statSum(draftStats);   // 변경 전 남은 점수
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) v = draftStats[k];
+      v = Math.max(cc.statMin, Math.min(cc.statMax, v));
+      v = Math.min(v, draftStats[k] + Math.max(0, remaining));  // 예산 초과 방지(최대 증가 = 남은 점수)
+      draftStats[k] = v;
+      showCharCreate();
+    });
     document.getElementById("overlay").addEventListener("click", function (e) {
       const epBtn = e.target.closest("[data-episode]");
       const nextEpBtn = e.target.closest("[data-next-episode]");
@@ -111,11 +194,34 @@
       const startBtn = e.target.closest("[data-start]");
       const restart = e.target.closest("[data-restart]");
 
+      // ----- 커스텀 캐릭터 -----
+      if (e.target.closest("[data-char-open]")) { openCharCreate(); return; }
+      if (e.target.closest("[data-char-default]")) { chosenChar = null; showStartScreen(); return; }
+      const statInc = e.target.closest("[data-stat-inc]");
+      if (statInc) { const k = statInc.dataset.statInc; if (draftStats[k] < cfg.charCreate.statMax && (cfg.charCreate.statBudget - statSum(draftStats)) > 0) draftStats[k]++; showCharCreate(); return; }
+      const statDec = e.target.closest("[data-stat-dec]");
+      if (statDec) { const k = statDec.dataset.statDec; if (draftStats[k] > cfg.charCreate.statMin) draftStats[k]--; showCharCreate(); return; }
+      const itemTog = e.target.closest("[data-item-toggle]");
+      if (itemTog) {
+        const id = itemTog.dataset.itemToggle; const i = draftItems.indexOf(id);
+        if (i >= 0) draftItems.splice(i, 1);
+        else if (draftItems.length < cfg.charCreate.maxItems) draftItems.push(id);   // 상한 내에서만 추가
+        showCharCreate(); return;
+      }
+      if (e.target.closest("[data-char-done]")) {
+        if (cfg.charCreate.statBudget - statSum(draftStats) !== 0) return;   // 남은 점수 0일 때만
+        chosenChar = { stats: Object.assign({}, draftStats), inventory: draftItems.slice() };
+        showStartScreen(); return;
+      }
+      if (e.target.closest("[data-char-back]")) { showStartScreen(); return; }
+
       // 난이도 선택(시작 화면)
       if (modeBtn) {
         chosenMode = modeBtn.dataset.mode === "hard" ? "hard" : "easy";
         applyMode();
         showStartScreen();
+        // 하드를 고른 순간 — 추격 느낌의 화면효과를 짧게 터뜨린다(이지는 없음).
+        if (chosenMode === "hard" && G.FX && G.FX.hardScare) G.FX.hardScare();
         return;
       }
 
@@ -131,10 +237,10 @@
         showPrologue();
         return;
       }
-      // 프롤로그 → 실제 게임 시작
+      // 프롤로그 → 실제 게임 시작 (커스텀 캐릭터 있으면 적용)
       if (beginBtn) {
         applyMode();
-        Engine.start();
+        Engine.start(null, chosenChar);
         UI.hideOverlay();
         return;
       }
@@ -147,11 +253,11 @@
         if (startBtn.dataset.start === "load") {
           Engine.start(Storage.load());
         } else {
-          Engine.start();
+          Engine.start(null, chosenChar);
         }
         UI.hideOverlay();
       } else if (restart) {
-        Engine.start();           // 현재 에피소드 처음부터
+        Engine.start(null, chosenChar);   // 현재 에피소드 처음부터(커스텀 캐릭터 유지)
         UI.hideOverlay();
       }
     });

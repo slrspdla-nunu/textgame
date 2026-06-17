@@ -17,7 +17,8 @@ window.GameData._cases.village_shrine = {
   meta: {
     id: "village_shrine",
     episode: "village",
-    name: "마을 당집의 제사",
+    name: "당집의 탈 쓴 제관",
+    rumor: "마을 당집엔 함부로 들어선 안 된다. 발을 들인 이의 뒤로 탈을 쓴 검은 그림자가 소리 없이 따라붙어, 끝내 어디론가 데려가 버린다고 한다.",
     persons: ["탈을 쓴 제관", "산에 바쳐진 이들"],
     location: "마을 어귀 당집",
     difficulty: "중",
@@ -34,7 +35,7 @@ window.GameData._cases.village_shrine = {
   },
 
   deduction: {
-    question: "마을 당집에서 외지인을 두고 벌이는 의식의 정체는?",
+    question: "당집에 발을 들인 이를 데려간다는, 탈 쓴 그림자의 정체는?",
     requiredClues: 4,
     solution: ["ledger_names", "mask", "straw_doll"],
     hint: "의식에 '쓰는 것'과 외지인을 '본뜬 것', 그리고 안채에 숨겨진 '기록'을 잇는 단서를 다시 보라.",
@@ -107,7 +108,7 @@ window.GameData._cases.village_shrine = {
 
     /* 당집 안채 (열쇠/플래그 필요) */
     village_shrine_inner: {
-      id: "village_shrine_inner",
+      id: "village_shrine_inner", awaken: 4,
       location: "당집 안채",
       text: "열쇠로 연 안채는 어둡고 향내가 짙다. 벽을 빙 둘러 걸린 빛바랜 위패들, 그 아래 봉인된 궤짝 하나. 산신을 모신다는 검은 신상이 어둠 속에서 당신을 굽어본다.",
       textVariants: {

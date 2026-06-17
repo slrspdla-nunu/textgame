@@ -17,7 +17,8 @@ window.GameData._cases.village_well = {
   meta: {
     id: "village_well",
     episode: "village",
-    name: "폐우물의 공물",
+    name: "폐우물의 흰 손",
+    rumor: "밤에 마을 폐우물 곁을 지나면, 우물 속에서 흙투성이 흰 손들이 뻗어 나와 옷자락을 붙든다고 한다. 붙들린 이는 우물 속으로 끌려 들어가, 다시는 떠오르지 않는다.",
     persons: ["폐우물에 묻힌 외지인들", "그 일을 덮은 마을 사람들"],
     location: "마을 한복판 폐우물",
     difficulty: "중",
@@ -34,7 +35,7 @@ window.GameData._cases.village_well = {
   },
 
   deduction: {
-    question: "마른 폐우물에서 밤마다 들리는 소리와, 우물에 바쳐진 것의 정체는?",
+    question: "밤마다 마른 폐우물에서 들리는 소리와, 흰 손에 끌려갔다는 이들의 행방은?",
     requiredClues: 4,
     solution: ["offering_bowl", "child_shoe", "bundle"],
     hint: "흩어진 단서가 아직 하나로 맞물리지 않는다. 누군가에게 '먹인 것'과 '신었던 것', 그리고 우물 '바닥'의 것을 잇는 단서를 다시 보라.",
@@ -108,7 +109,7 @@ window.GameData._cases.village_well = {
 
     /* 우물 안/바닥 (뚜껑 개방 필요) */
     village_well_bottom: {
-      id: "village_well_bottom",
+      id: "village_well_bottom", awaken: 4,
       location: "우물 안 — 바닥",
       text: "밧줄을 타고 내려선 우물 바닥은 마르고 비좁다. 곰팡내와 흙내가 코를 찌른다. 손전등을 비추자 — 바닥 한쪽에, 삼베로 칭칭 동여맨 보따리가 사람처럼 웅크려 있다.",
       textVariants: {

@@ -18,6 +18,7 @@ window.GameData._cases.school_rooftop = {
     id: "school_rooftop",
     episode: "school",
     name: "옥상에서 떨어지는 그림자",
+    rumor: "밤마다 옥상에서 누군가 떨어지는 그림자가 보인다. 떨어지는 소리는 나는데 바닥엔 아무것도 없고 — 그 장면을 본 학생은, 얼마 뒤 같은 자리에서 떨어진다.",
     persons: ["옥상에서 떨어진 학생", "그 자리에 함께 있던 누군가"],
     location: "본관 옥상",
     difficulty: "상",
@@ -38,7 +39,7 @@ window.GameData._cases.school_rooftop = {
     requiredClues: 4,
     solution: ["shoe", "push_note", "railing_marks"],
     hint: "스스로 뛰어내린 게 아니라는 '몸의 흔적'과, 위장된 '글'을 잇는 단서를 다시 보라.",
-    truth: "30년 전, 한 학생이 옥상에서 떠밀려 떨어졌다. 그러나 학교는 유서를 위장해, 그 죽음을 스스로 뛰어내린 투신 자살로 은폐했다.\n가지런히 벗어 둔 실내화, 학생의 것이 아닌 필체의 유서, 그리고 난간에 남은 긁힌 자국 — 떨어지지 않으려 끝까지 붙들었던 그 흔적이, 위장된 진실을 말한다.\n밤마다 옥상에서 떨어지는 그림자는, 그 마지막 순간을 끝없이 되풀이하고 있다."
+    truth: "20년 전, 한 학생이 옥상에서 떠밀려 떨어졌다. 그러나 학교는 유서를 위장해, 그 죽음을 스스로 뛰어내린 투신 자살로 은폐했다.\n가지런히 벗어 둔 실내화, 학생의 것이 아닌 필체의 유서, 그리고 난간에 남은 긁힌 자국 — 떨어지지 않으려 끝까지 붙들었던 그 흔적이, 위장된 진실을 말한다.\n밤마다 옥상에서 떨어지는 그림자는, 그 마지막 순간을 끝없이 되풀이하고 있다."
   },
 
   spots: {
@@ -108,7 +109,7 @@ window.GameData._cases.school_rooftop = {
 
     /* 옥상 (열쇠/플래그 필요) */
     school_rooftop_top: {
-      id: "school_rooftop_top",
+      id: "school_rooftop_top", awaken: 4,
       location: "옥상",
       text: "철문을 열자, 차가운 밤바람이 한꺼번에 밀려든다. 텅 빈 옥상, 낮은 난간 너머로 까마득한 아래가 펼쳐진다. 달빛 아래 난간 한 곳만, 무언가에 긁힌 듯 거칠게 패여 있다.",
       textVariants: {
