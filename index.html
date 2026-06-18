@@ -8,6 +8,17 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>문 너머의 기억</title>
+
+  <!-- PWA: 설치형 웹앱(홈 화면 추가·전체화면·오프라인) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="문 너머의 기억" />
+
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -132,5 +143,14 @@
 
   <!-- ===== 부트스트랩 ===== -->
   <script src="js/main.js"></script>
+
+  <!-- PWA: 서비스 워커 등록(http/https에서만 — file:// 로컬 실행 시엔 조용히 생략) -->
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

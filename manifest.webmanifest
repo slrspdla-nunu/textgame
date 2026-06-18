@@ -1,0 +1,16 @@
+{
+  "name": "문 너머의 기억 — 괴담 조사관",
+  "short_name": "문 너머의 기억",
+  "description": "괴담을 조사하고 단서를 모아 진실을 규명하는 텍스트 호러 어드벤처.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
