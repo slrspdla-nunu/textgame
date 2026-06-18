@@ -77,7 +77,7 @@
         '<span class="cc-item-desc">' + (it.desc || "") + '</span></button>';
     }).join("");
     const canStart = remaining === 0;
-    UI.showOverlay(
+    const html =
       '<div class="overlay-card char-create">' +
         '<h1>캐릭터 만들기</h1>' +
         '<p class="sub">스탯을 배분하고(남은 점수 0까지), 챙길 장비를 고르세요.</p>' +
@@ -93,8 +93,18 @@
           '<button class="btn" data-char-back="1">‹ 뒤로</button>' +
           '<button class="btn-primary" data-char-done="1"' + (canStart ? "" : " disabled") + '>이 캐릭터로 ✓</button>' +
         '</div>' +
-      '</div>'
-    );
+      '</div>';
+    // 모바일: 스탯/장비 토글마다 재렌더되며 스크롤이 맨 위로 튀는 것 방지 — 직전 스크롤 위치 보존
+    // (스크롤 컨테이너가 카드 안쪽일 수도, 오버레이 바깥일 수도 있어 둘 다 측정·복원)
+    const prevCard = document.querySelector(".overlay-card.char-create");
+    const ovEl = document.getElementById("overlay");
+    const keep = Math.max(prevCard ? prevCard.scrollTop : 0, ovEl ? ovEl.scrollTop : 0);
+    UI.showOverlay(html);
+    if (keep) {
+      const newCard = document.querySelector(".overlay-card.char-create");
+      if (newCard) newCard.scrollTop = keep;
+      if (ovEl) ovEl.scrollTop = keep;
+    }
   }
 
   /* ---------- 시작 화면 (에피소드 선택) ---------- */
