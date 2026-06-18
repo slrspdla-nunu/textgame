@@ -6,13 +6,15 @@
 
 ### 핵심 루프
 > 괴담 발견 → **조사**(지점별 d100) → **단서 수집** → **추격**(숨기/도망/확인) → **추리**(단서 조합) → 진실 규명 → **사건 수첩** 등록 → 에피소드의 비밀
+>
+> 그리고 조사를 거듭할수록 **괴담의 주체가 당신을 인식**한다(관측도). 후반부엔 — 당신이 사건을 조사하는 게 아니라, **사건이 당신을 조사**한다.
 
 ### 에피소드
 - **EP.1 「폐교의 일곱 괴담」** — 10년 전 폐교된 학교의 7대 불가사의(음악실·화장실·방송실·거울 복도·옥상·도서관·과학실)를 사건으로 조사. 일곱 진실을 모두 밝히면, **학교가 20년간 감춰 온 집단 실종의 비밀**이 드러납니다.
 - **EP.2 「미명골」** — 외부인을 배척하고 산 위 토착신을 섬기는 **고립된 산골 마을**. 잇따른 외지인 실종 사건(폐우물·당집·폐가·안개숲·산신당)을 조사하면, **마을이 외지인을 산 제물로 바쳐 온 진실**과 — 다음 제물이 누구인지가 드러납니다.
-- 시작 화면에서 에피소드를 골라 플레이하며, 폐교를 끝내면 엔딩에서 곧장 미명골로 이어집니다.
+- 시작 화면에서 **난이도(평이/거셈)** 와 **캐릭터(기본 조사관 / 직접 만들기)** 를 고른 뒤 에피소드를 플레이하며, 폐교를 끝내면 엔딩에서 곧장 미명골로 이어집니다.
 
-플레이 시간: 에피소드당 약 15~25분 · 에피소드마다 엔딩 3종(진실 규명 / 미결 / Bad)
+플레이 시간: 에피소드당 약 15~25분 · **다중 엔딩**(구원·봉인·소멸 / 미결 / Bad 등 — 학교 6종 · 미명골 8종). 클라이맥스 직후 **결말별 '새벽 여운 비트'** 한 박자를 거쳐 엔딩 카드로 마무리됩니다.
 
 ### 조사 시스템
 - **사건(case)** — 하나의 괴담 = 여러 조사 지점(현장·잠긴 방·추격)을 가진 미니 그래프. 지점마다 d100 판정으로 단서를 찾습니다(실패해도 재시도 가능, 중복 차단). 잠긴 방은 '열쇠 단서'를 찾아야 열립니다.
@@ -20,6 +22,8 @@
 - **추격** — 조사 중 위험 발생. **숨는다 / 도망친다 / 확인한다**를 판정으로 돌파(결과에 따라 단서 보강·피해).
 - **추리(단서 조합형)** — 단서가 충분히 모이면 '추리하기'가 열리고, **진실을 가리키는 핵심 단서들을 직접 골라 조합**합니다. 정답 조합이면 진실 규명, 오답이면 힌트와 함께 이성이 깎입니다.
 - **사건 수첩** — 괴담 이름 · 발견 장소 · 조사 난이도 · 진행도(단서 n/총) · 획득 단서 · 밝혀진 진실을 기록.
+- **관측도(주체의 인식)** — 단순 위험 게이지가 아니라 **괴담의 주체가 당신을 얼마나 인식하는가 = 둘의 관계**. 핵심 단서·추리 규명·금단의 장소 진입 같은 *의미 있는 행동*만 올라갑니다(일반 탐색·실패는 0). 단계가 오르면 주체가 **하나의 인물처럼 말을 걸고**(속삭임 로그), 보관소에 **당신에 대한 「조사관」 파일**이 생기며, 화면·서술이 **오염**됩니다. 더 높아지면 **숨겨진 문이 열리고 / 퇴로가 막히고 / 동료 무전이 끊깁니다.**
+- **커스텀 캐릭터 & 장비 보정** — 시작 화면에서 *직접 만들기*로 스탯(포인트 배분)과 시작 장비를 직접 구성할 수 있습니다. 장비는 분위기뿐 아니라 **판정 보정**(`edge`)을 가져, 들고 있으면 해당 스탯 판정 목표치에 더해집니다(녹음기·돋보기=관찰, 묵주=담력 등).
 - **확장성** — 사건 하나 = 파일 하나(`data/case_*.js`). `window.GameData._cases.<id>` 에 `meta`/`clues`/`deduction`/`spots` 만 작성하면, 조립기(`data/investigation.js`)가 거점·종결·엔딩까지 자동으로 묶어 에피소드에 편입합니다. 엔진·UI 수정 없이 사건이 무한 확장됩니다.
 
 ---
@@ -45,7 +49,20 @@
 - 우측 **사건 수첩**에 사건별 진행도·획득 단서가 실시간으로 쌓이고, 단서/밝혀진 진실을 클릭해 다시 읽을 수 있습니다.
 - 한 에피소드의 **모든 사건을 추리로 해결**하면, 흩어진 진실이 하나로 꿰어져 **에피소드의 숨겨진 비밀**(학교의 은폐 / 마을의 제물 의식)이 열립니다.
 
-> 엔진에는 수집형 모드의 잔재(돌발 이벤트·히든 선택지·괴담 도감)도 남아 있어 데이터만 바꾸면 재사용할 수 있지만, 현재 두 에피소드는 모두 **조사형**입니다.
+> 엔진에는 수집형 모드의 코드 경로(괴담 도감 등)도 남아 있어 데이터만 바꾸면 재사용할 수 있지만, 현재 두 에피소드는 모두 **조사형**입니다.
+
+### 관측도 — 주체의 인식 (핵심 기믹)
+조사는 일방적이지 않습니다. 괴담의 주체도 당신을 **점점 인식**합니다(`data/awareness_events.js` + `js/awareness.js`).
+- **선택적 상승**: 방 이동·대화·일반 실패로는 오르지 않습니다. **핵심 단서 확보 · 사건 추리 규명 · 금단의 심층 장소(`awaken`) 진입** 같은 의미 있는 행동만 관측도를 올립니다 — *조사할수록 손해*가 되지 않게.
+- **단계(0/25/50/75/100)별 변화**:
+  - **주체의 목소리** — 단계가 오를수록 정체불명의 기척이 점점 **한 인물의 말투**(속삭임 로그)로 또렷해집니다.
+  - **「조사관」 파일** — 75+에서 보관소에 *당신에 대한* 기록이 생깁니다. 사건이 당신을 조사하기 시작한 순간.
+  - **분위기 오염** — 서술/화면에 미세한 글리치(멀미 고려해 정적·`prefers-reduced-motion` 대응).
+  - **구조 변화** — 거점에 **숨겨진 문**이 열려 주체와 직접 대면(약점 조기 공개)하고, **퇴로가 봉인**되며, 거점 **무전이 끊겨** 동료 대신 다른 목소리가 응답합니다.
+
+### 캐릭터 & 장비
+- **커스텀 캐릭터**(`직접 만들기`): 스탯을 **포인트 배분**(총합 고정, 각 하한~상한)하고 시작 장비를 자유 선택. 기본 *조사관* 프리셋은 세계관 주인공으로 그대로 유지됩니다.
+- **장비 판정 보정(`edge`)**: 아이템이 `{stat, bonus}`를 가지면 소지 중 해당 스탯 판정의 목표치에 더해집니다(스탯별 상한 `gearStatCap`로 클램프). 굴림 로그에 `(장비 +N)`으로 표시 — 녹음기·손전등·돋보기=관찰, 묵주=담력, 보호대=체력, 네잎클로버=행운.
 
 ### 에피소드 시스템
 - 각 에피소드는 자체 **씬·이벤트·괴담·엔딩**을 가집니다. 시작 화면에서 선택하거나, 한 에피소드를 끝내면 엔딩 화면의 **"▶ 다음 이야기"** 버튼으로 이어집니다.
@@ -83,6 +100,9 @@
 ### 그 밖의 시스템
 - **1회성 선택지(`once`)**: 조사·행동 선택지는 한 번 고르면 `· 완료` 표시와 함께 비활성화되어 다시 고를 수 없습니다. (방 이동은 자유롭게 반복 가능)
 - **주사위 롤 연출**: 판정 시 숫자가 빠르게 돌다가 실제 결과에 멈추고, 성공/실패 색으로 번쩍이는 d100 애니메이션. (순수 연출 — 게임 로직과 분리)
+- **장소 전용 돌발 이벤트**: 각 조사지에 첫 진입하면 그 장소의 괴담이 직접 손짓하는 전용 이벤트가 높은 확률로 발동합니다(미끼를 물면 관측도↑·이성↓ / 버티면 무사). 무작위 이벤트와는 별개 채널.
+- **EP.2 마을 '함정'**: 미명골은 겉으론 살갑게 환대하지만 결코 놓아주지 않습니다 — 첫 진입 환대, 집요한 만류 이벤트, 그리고 떠나려 하면 안개숲 등불 행렬이 길을 돌려놓습니다. 끝내 뿌리치면 도망치거나, 붙잡혀 곧장 제물 의식(클라이맥스)으로 끌려갑니다.
+- **엔딩 여운 비트**: 클라이맥스를 해결/탈출한 직후 곧바로 엔딩 카드가 뜨지 않고, **결말별 '새벽 후일담'** 한 박자(새벽 배너 + 후일담 + *계속*)를 거쳐 엔딩 카드가 부드럽게 떠오릅니다.
 - **조사 사건** — EP.1 폐교(7): 음악실의 피아노 · 3층 화장실 셋째 칸 · 방송실의 새벽 방송 · 거울 복도 · 옥상의 그림자 · 도서관 열세 번째 서가 · 과학실의 인체모형 / EP.2 미명골(5): 폐우물의 공물 · 마을 당집의 제사 · 폐가의 외지인 · 안개숲 · 산신당
 
 ---
@@ -94,34 +114,35 @@
 ├── index.html          진입점 + 6구역 화면 골격 + 스크립트 로드 순서
 ├── css/style.css       다크 테마 · 반응형 · 이성 단계별 시각 효과
 ├── data/               ▼ 콘텐츠 (코드 수정 없이 사건 확장)
-│   ├── config.js         전역 설정(초기 스탯·판정 규칙·이성 구간) — 공유 베이스
-│   ├── items.js          아이템 정의(엔진 공유)
+│   ├── config.js         전역 설정(초기 스탯·판정 규칙·이성 구간·캐릭터 생성) — 공유 베이스
+│   ├── items.js          아이템 정의 + 판정 보정(edge) (엔진 공유)
+│   ├── awareness_events.js 관측도 단계별 주체 목소리 + 「조사관」 파일 텍스트
 │   ├── case_school_music.js   ★ 정본(템플릿) 사건 — 새 사건은 이 형식을 그대로 따름
 │   ├── case_school_*.js  EP.1 학교 사건 7종(music·toilet·broadcast·mirror·rooftop·library·science)
 │   ├── case_village_*.js EP.2 미명골 사건 5종(well·shrine·house·fog·mountain)
-│   ├── investigation.js  조립기: _cases → 에피소드(거점·종결·엔딩) 자동 구성 ★ 신규
-│   ├── episodes.js       에피소드 레지스트리(school / village)
-│   └── (legacy) tales.js · events.js · scenes.js · endings.js — 수집형 모드 데이터(현재 비활성)
+│   ├── investigation.js  조립기: _cases → 에피소드(거점·종결·여운 비트·엔딩) 자동 구성
+│   └── episodes.js       에피소드 레지스트리(school / village)
 └── js/                 ▼ 엔진 (콘텐츠와 무관하게 재사용)
-    ├── state.js          상태 모델 + 공용 effect/condition 평가기(clue·casesAtLeast 포함)
-    ├── dice.js           d100 굴림·등급 판정
-    ├── sanity.js         이성 단계 → 서술/환각/왜곡 결정
-    ├── engine.js         씬·판정·단서·추리(solveDeduction)·엔딩
-    ├── episodes.js       활성 에피소드 전환 매니저(모드·사건 슬롯 전환)
+    ├── state.js          상태 모델 + 공용 effect/condition 평가기(clue·casesAtLeast·awareness·meter 포함)
+    ├── dice.js           d100 굴림·등급 판정 + 장비 보정(edge) 합산
+    ├── sanity.js         이성 단계 → 서술/환각/왜곡 + 조건부 덧붙임(appendIf)
+    ├── awareness.js      관측도 단계(tier) 계산·노출 규칙
+    ├── engine.js         씬·판정·단서·추리(solveDeduction)·관측도·돌발/장소 이벤트·엔딩
+    ├── episodes.js       활성 에피소드 전환 매니저(사건 슬롯 전환)
     ├── storage.js        LocalStorage 저장/불러오기(에피소드 id 포함)
     ├── settings.js       런타임(관리자) 설정 + 영속
-    ├── fx.js             호러 연출(타자기·흔들림·심장박동)
-    ├── ui.js             상태 → DOM 렌더 + 사건 수첩 + 추리 오버레이
+    ├── fx.js             호러 연출(타자기·흔들림·심장박동·하드 스케어)
+    ├── ui.js             상태 → DOM 렌더 + 사건 수첩 + 「조사관」 카드 + 추리 오버레이
     ├── admin.js          관리자 설정 패널
-    └── main.js           부트스트랩(에피소드 선택·시작 화면·상단 버튼)
+    └── main.js           부트스트랩(난이도·캐릭터 생성·에피소드 선택·시작 화면)
 ```
 
 전역 네임스페이스: 데이터는 `window.GameData.*`, 엔진/UI는 `window.Game.*`.
 
 ### 확장 방법 (포트폴리오 포인트)
-- **새 방/괴담 추가**: `data/tales.js`에 괴담 1개 + `data/scenes.js`에 방 노드 1개 추가 — 엔진 코드 무수정.
-- **효과/조건**: `{type:"stat|item|flag|sanity|tale"}`, `{stat|item|flag|notFlag|statZero|talesAtLeast|tale}` 타입 기반 단일 평가기(`state.js`)로 처리 → 새 타입만 추가하면 확장. (괴담 수집 시스템도 **effect 타입 1개 + 조건 1개 + 상태 필드 1개**만으로 추가)
-- **테마 교체**: `data/` 콘텐츠만 바꾸면 전혀 다른 스토리로 재활용 가능. (실제로 "문 너머의 기억" → "심야 괴담 수집"으로 콘텐츠만 교체)
+- **새 사건 추가**: `data/case_<id>.js` 파일 하나에 `meta`/`clues`/`deduction`/`spots`만 작성하고 `index.html`에 스크립트 한 줄 추가 — 조립기가 거점·종결·여운·엔딩까지 자동으로 묶습니다. 엔진·UI 무수정.
+- **효과/조건**: `{type:"stat|sanity|item|flag|awareness|meter|clue|tale|fx|linger"}`, `{stat|item|flag|notFlag|statZero|clue|casesAtLeast|awarenessAtLeast/AtMost|meterAtLeast/AtMost}` 타입 기반 단일 평가기(`state.js`)로 처리 → 새 타입만 추가하면 확장.
+- **테마 교체**: `data/` 콘텐츠만 바꾸면 전혀 다른 스토리로 재활용 가능(엔진/UI는 콘텐츠와 분리).
 
 ---
 
@@ -130,10 +151,11 @@
 ```js
 // scene
 { id, location, locationBroken?, text, textVariants?{unstable,confused,broken},
-  onEnter?[effect], resolveEnding?, choices:[choice] }
+  stages?[{atLeast,text}], stageMeter?, appendIf?[{requires,text}],   // 조건/수치별 서술 변형
+  onEnter?[effect], awaken?, resolveEnding?, noEvent?, choices:[choice] }
 
 // choice
-{ id, text, requires?{cond}, hallucination?,
+{ id, text, requires?{cond}, once?, hidden?, badge?, hallucination?,
   check?{ stat, difficulty, success{outcome}, fail{outcome}, crit?{}, fumble?{} },
   ...outcome }              // check 없으면 선택지 자체가 outcome
 
@@ -141,8 +163,15 @@
 outcome   = { log?, effects?[effect], goto? }
 effect    = { type:"stat", stat, delta } | { type:"sanity", delta }
           | { type:"item", item, op?:"remove" } | { type:"flag", flag, value? }
-condition = { stat?{name:min}, item?[id], flag?[id], notFlag?[id], statZero?[name] }
+          | { type:"awareness", delta } | { type:"meter", id, delta?/init? }
+          | { type:"clue", case, id } | { type:"fx", kind } | { type:"tale", id }
+condition = { stat?{name:min}, item?[id], flag?[id], notFlag?[id], statZero?[name],
+              clue?, casesAtLeast?, awarenessAtLeast?/AtMost?, meterAtLeast?/AtMost? }
+
+// item (data/items.js)
+{ name, desc, use?, edge?:{ stat, bonus } }   // edge = 소지 시 해당 스탯 판정 보정
 ```
 
-저장 데이터(LocalStorage `door_memory_save_v1`):
-`{ version, currentScene, stats, inventory, flags, diceLog, visited, ending }`
+저장 데이터(LocalStorage `door_memory_save_v1`) — `createInitialState`가 만드는 상태 전체:
+`{ version, episode, currentScene, stats, inventory, awareness, mode, meters, flags,
+   visited, clues, solvedCases, eventsFired, placeEventsFired, chosen, diceLog, ending }`
