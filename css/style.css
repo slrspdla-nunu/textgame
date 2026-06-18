@@ -32,6 +32,9 @@ html, body {
   font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.7;
   font-size: 16px;
+  /* 한국어 자연 줄바꿈 — 어절(띄어쓰기) 단위로 끊고, 지나치게 긴 토큰만 강제 분리 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .game {
@@ -556,6 +559,16 @@ html, body {
 }
 .overlay-card .body { text-align: left; white-space: pre-wrap; margin-bottom: 24px; }
 .overlay-card .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+/* 오버레이 액션의 일반 버튼(닫기/뒤로)도 강조 버튼과 같은 모양·정렬로 */
+.overlay-card .actions .btn { text-align: center; padding: 13px 22px; }
+.overlay-card .actions .btn-primary { border: 1px solid transparent; }  /* 일반 버튼(테두리 有)과 높이 맞춤 */
+/* 소지품 상세 팝업: 본문(짧은 설명) 가운데 정렬 */
+.overlay-card.item-detail .body { text-align: center; }
+
+/* 엔딩 카드: 여운 비트 다음에 부드럽게 떠오르며 등장(갑작스러움 완화) */
+.overlay-card.ending-card { animation: endingIn .6s ease both; }
+@keyframes endingIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay-card.ending-card { animation: none; } }
 
 /* ---------- 프롤로그(도입부) 카드 ---------- */
 .prologue-card { max-width: 600px; }
@@ -860,18 +873,17 @@ html, body {
    #game(변형됨) 밖 body에 얹는 전용 레이어 → transform에 안 갇혀 처음부터 viewport 전체. */
 .hard-flash {
   position: fixed; inset: 0; z-index: 9999; pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 26%, rgba(150,12,20,0.6) 120%);
-  animation: hardPulse 0.7s ease-out 2;   /* 두 번 — 날카로운 thump */
+  background: radial-gradient(ellipse at center, transparent 28%, rgba(150,12,20,0.6) 120%);
+  animation: heartFlash 0.8s ease-in-out 3;   /* 두근-두근 × 3박 — 추격 심장박동 */
 }
-@keyframes hardPulse { 0% { opacity: .06; } 28% { opacity: .95; } 55% { opacity: .1; } 100% { opacity: .04; } }
-
-/* 임팩트 플릭 — 화면이 순간 어두워졌다 돌아온다(filter = paint-only, 레이아웃 점프 없음) */
-.game.hardflick { animation: hardFlick 0.5s ease-out; }
-@keyframes hardFlick {
-  0% { filter: none; }
-  12% { filter: brightness(0.45) contrast(1.15) saturate(0.7); }
-  55% { filter: brightness(1.04); }
-  100% { filter: none; }
+/* lub-dub: 한 박자에 두 번 솟았다 잦아든다 */
+@keyframes heartFlash {
+  0%   { opacity: .04; }
+  14%  { opacity: .9; }   /* 두 */
+  26%  { opacity: .22; }
+  40%  { opacity: .66; }  /* 근 */
+  62%  { opacity: .05; }
+  100% { opacity: .03; }
 }
 
 /* 속삭임 텍스트 */
@@ -884,7 +896,7 @@ html, body {
   .game.chasing .layout { animation: none; }
   .game.lunge { animation: none; }
   .game.lunge::after { animation: none; opacity: 0; }
-  .game.hardflick { animation: none; filter: none; }
+  .hard-flash { animation: none; opacity: 0; }
   .story.typing::after { display: none; }
   .game[data-sanity] .story { animation: none; }
 }

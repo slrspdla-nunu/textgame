@@ -308,12 +308,12 @@ window.Game.UI = (function () {
       ? '<button class="btn-primary" data-use-close="' + esc(itemId) + '">사용</button>'
       : "";
     showOverlay(
-      '<div class="overlay-card tale-card">' +
+      '<div class="overlay-card tale-card item-detail">' +
         '<span class="ending-tag">소지품</span>' +
         '<h1>' + esc(it.name) + '</h1>' +
         '<div class="body"><p>' + esc(it.desc || "") + '</p></div>' +
         '<div class="actions">' + useBtn +
-          '<button class="btn-ghost" data-tale-close="1">닫기</button>' +
+          '<button class="btn" data-tale-close="1">닫기</button>' +
         '</div>' +
       '</div>'
     );
@@ -728,12 +728,12 @@ window.Game.UI = (function () {
     if (nextEp) {
       actions =
         '<button class="btn-primary" data-next-episode="' + esc(nextEp.meta.id) + '">▶ 다음 이야기: ' + esc(nextEp.meta.subtitle || nextEp.meta.title) + '</button>' +
-        '<button class="btn-ghost" data-restart="1">이 에피소드 다시</button>';
+        '<button class="btn" data-restart="1">이 에피소드 다시</button>';
     } else {
       actions = '<button class="btn-primary" data-restart="1">처음부터 다시</button>';
     }
     showOverlay(
-      '<div class="overlay-card">' +
+      '<div class="overlay-card ending-card">' +
         '<span class="ending-tag">' + esc(e.tag) + '</span>' +
         '<h1>' + esc(e.title) + '</h1>' +
         '<div class="body">' + paragraphs(e.text) + '</div>' +

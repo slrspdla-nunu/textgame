@@ -133,20 +133,13 @@ window.Game.FX = (function () {
      ※ #game 변형(shake/lunge)은 전체 페이지(min-height:100vh)를 scale 해서
         특히 모바일에서 '화면이 통째로 위로 튀는' 점프가 생기므로 쓰지 않는다.
      붉은 박동만 body 직속 .hard-flash 레이어(z9999)로 — 오버레이 위·전체화면·레이아웃 불변. */
-  let hardTimer = null;
   function hardScare() {
     if (reduceMotion) return;
-    // 붉은 전체화면 박동(body 직속, 레이아웃 불변)
+    // 추격 때처럼 '두근두근' 심장박동 — 붉은 비네트만 박자로 뛴다(body 직속, 레이아웃 불변·점프 없음).
     const flash = document.createElement("div");
     flash.className = "hard-flash";
     document.body.appendChild(flash);
-    setTimeout(function () { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 1400);
-    // 임팩트: 화면이 순간 어두워졌다 돌아오는 '플릭'(filter — paint-only라 transform 점프 없음)
-    if (game) {
-      game.classList.remove("hardflick"); void game.offsetWidth; game.classList.add("hardflick");
-      if (hardTimer) clearTimeout(hardTimer);
-      hardTimer = setTimeout(function () { game.classList.remove("hardflick"); }, 520);
-    }
+    setTimeout(function () { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 2500);
   }
 
   return {

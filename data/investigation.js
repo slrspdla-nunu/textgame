@@ -371,23 +371,26 @@ window.GameData = window.GameData || {};
           text: "고샅 끝, 여태 빗장이 걸려 있던 움막의 문이 오늘따라 열려 있다. 떠밀리듯 안으로 들어서자 — 흙바닥 아래로 깊게 파인 구덩이, 그 가장자리에 낯선 신발과 배낭이, 외지인의 것임이 분명한 짐들이 차곡차곡 쌓여 있다.\n벽을 따라 늘어선 위패엔 이름 대신 '제(祭)' 한 글자뿐. 어디선가, 사람의 것이 아닌 듯한 낮은 합창이 흙벽을 타고 번진다. 「…다음은, 너.」\n이제 알겠다 — 이 마을이 무엇을, 어떻게 '치러' 왔는지. 그리고 그 거짓을 무너뜨릴 '증거'가, 바로 이 안에 있다. (사건 수첩 '근원'에 약점이 드러난다.)",
           links: [ { text: "‹ 짐 더미를 등지고, 마을 한복판으로 물러난다", goto: "village_hub" } ] },
 
-        /* ===== 나가기 turn-back: 안개숲 등불 행렬(겉보기엔 괴이, 실은 마을이 친 덫 — village_fog 사건이 진실을 밝힘).
-                두 번은 홀려 되돌아오고, 세 번째(leave_tries≥2)부터 기어이 뚫고 나갈 수 있다. ===== */
+        /* ===== 나가기: 안개 낀 고갯길에서 마을 사람들이 길을 막는다(회차별로 점점 노골적).
+                순응→마을 복귀 / 도망→ 크리=탈출(미결), 성공=헤매다 복귀, 실패=붙잡혀 클라이맥스 직행. ===== */
         { id: "village_lantern", location: "미명골 — 안개 낀 고갯길", image: "assets/img/village_hub.jpg",
           onEnter: [{ type: "meter", id: "leave_tries", init: 0, delta: 0 }],   // 첫 진입에 0으로 초기화(단계 지문 정상화)
           stageMeter: "leave_tries",
           stages: [
-            { atLeast: 2, text: "또 안개숲이다. 등불들이 이번엔 비웃듯 흔들리며 당신을 에워싼다. 돌려 박힌 이정표도, 제자리를 맴도는 발자국도, 이젠 눈에 익었다 — 이대로면 영영 못 나간다.\n이 악물고 등불을 등진다. 어느 쪽이 진짜 길인지 모르지만, 더는 홀리지 않을 작정이다." },
-            { atLeast: 0, text: "왔던 고갯길을 되짚어 오른다. 그러나 짙어진 안개 속, 나뭇가지마다 붉은 실이 매여 출구를 가리키는 듯하고 — 그 끝에 등불 행렬이 줄지어 일렁인다. 홀린 듯 불빛을 따라 걷는다.\n한참을 걸어 도착한 곳은, 떠나온 마을 한복판이다. 안개 너머 어딘가에서, 여러 목소리가 낮게 포갠다. 「…손님은, 아직 못 가지.」" }
+            { atLeast: 2, text: "고갯길은 이제 사람으로 메워져 있다. 안개 속, 등불을 든 마을 전체가 말없이 당신을 향해 서 있다. 돌려 박힌 이정표도, 제자리를 맴돌던 발자국도 — 다 저들의 손이었음을, 이젠 안다.\n맨 앞의 노파가, 웃음기 하나 없이 입을 연다. 「이 손님이, 영 말을 안 들어.」" },
+            { atLeast: 1, text: "또 고갯길이다. 이번엔 안개가 한층 짙고, 마을 사람도 더 늘었다. 등불 너머 얼굴들이 반원을 그리며 길을 막아선다. 웃음은 여전한데, 그 눈은 조금도 웃지 않는다.\n「…또 가시게? 우리가 뭐 섭섭하게 한 거라도.」" },
+            { atLeast: 0, text: "왔던 고갯길을 되짚어 오른다. 안개가 발목을 휘감을 즈음 — 길 한복판에, 마을 사람 둘이 어느새 나와 서 있다. 등불을 든 채, 사람 좋게 웃으며.\n「아이고 손님, 이 야밤에 어딜 가시려고. 밤안개에 길 잃으면 큰일나.」 비켜 줄 기색이, 영 없다." }
           ],
           rawChoices: [
-            { id: "back", text: "별수 없이, 또 마을 쪽으로 발길을 돌린다.",
-              log: "등불에 홀린 발이 저도 모르게 마을로 향한다. 빠져나갈 길은, 아직 보이지 않는다.",
-              effects: [{ type: "meter", id: "leave_tries", delta: 1 }, { type: "stat", stat: "이성", delta: -3 }],
+            { id: "comply", text: "「…알겠습니다.」 순순히 발길을 돌린다.",
+              log: "마을 사람들이 흡족하게 길을 터 준다. 「그려, 잘 생각했어. 밤엔 나댕기는 거 아녀.」 등 떠밀리듯 마을로 돌아선다 — 그 손길이, 어쩐지 놓아줄 생각이 없다.",
+              effects: [{ type: "meter", id: "leave_tries", delta: 1 }, { type: "stat", stat: "이성", delta: -2 }, { type: "awareness", delta: 3 }],
               goto: "village_hub" },
-            { id: "force", text: "이 악물고, 등불을 등진 채 안개를 뚫는다.", requires: { meterAtLeast: { leave_tries: 2 } },
-              log: "등불도 붉은 실도 모두 등지고, 안개를 향해 무작정 몸을 던진다. 살갗을 긁는 가지들 사이로 — 마침내, 마을의 기척이 등 뒤로 멀어진다.",
-              goto: "village_finale" }
+            { id: "flee", text: "사람들을 밀치고, 안개 속으로 내달린다.",
+              check: { stat: "관찰", difficulty: 0,
+                crit:    { log: "등불도 붙드는 손길도 모두 뿌리친다. 거짓 이정표를 무시하고, 안개 틈으로 비친 별빛 한 줄기를 길잡이 삼아 내달린다 — 마침내, 마을의 기척이 등 뒤로 영영 멀어진다.", effects: [], goto: "village_finale" },
+                success: { log: "사람들 틈을 빠져나가 달린다. 그러나 이정표는 죄다 거짓이고, 발자국은 자꾸 제자리로 감긴다. 한참을 헤맨 끝에 — 도착한 곳은, 또 마을 한복판이다.", effects: [{ type: "meter", id: "leave_tries", delta: 1 }, { type: "stat", stat: "체력", delta: -6 }, { type: "stat", stat: "이성", delta: -4 }, { type: "awareness", delta: 4 }], goto: "village_hub" },
+                fail:    { log: "몇 걸음 못 가, 수많은 손이 옷자락을 낚아챈다. 발이 땅에서 들린다. 비명은 안개에 먹히고 — 끌려가는 곳은, 산이다.", effects: [{ type: "flag", flag: "caught_fleeing" }, { type: "fx", kind: "lunge" }, { type: "stat", stat: "체력", delta: -8 }, { type: "stat", stat: "이성", delta: -6 }], goto: "village_confront_intro" } } }
           ] }
       ] },
       truthChoiceText: "▶ 다섯 사건의 진실을 꿰어 — 마을과 마주한다.",
@@ -504,8 +507,10 @@ window.GameData = window.GameData || {};
         location: "미명골 — 산신당", image: "assets/img/shrine.jpg", fx: "chase",
         intro: "마을 사람들이 당신을 붙잡아, 뒷산 산신당으로 끌고 올라왔다. 차디찬 돌 제단 위에 결박된 채 눕혀진 당신을, 횃불과 낮은 주문이 빙 둘러싼다. 탈을 쓴 제관이 무딘 칼을 천천히 들어 올린다.\n공포로 굳은 머릿속 한구석이, 그런데도 또렷하게 묻는다 — 이 마을을 움직이는 건, 대체 무엇인가.",
         typePrompt: "그동안 모은 단서를 떠올린다. 이것은 — 무엇인가.",
-        // 마을 음식을 받아먹었다면(ate_offering), 그 대가가 제단 위에서 회수된다.
+        // 조건부 덧붙임: 마을 음식을 먹었거나(ate_offering), 달아나다 붙잡혔다면(caught_fleeing) 대가가 제단 위에서 회수된다.
         introAppendIf: [
+          { requires: { flag: ["caught_fleeing"] },
+            text: "조사고 뭐고 — 안개 속을 달아나던 당신을, 마을은 그대로 낚아채 산으로 끌어올렸다. 손에 쥔 건 미처 다 꿰지도 못한 단서 몇 조각뿐. 무엇과 마주한 건지조차 모르는 채, 차가운 제단 위다." },
           { requires: { flag: ["ate_offering"] },
             text: "탈을 쓴 제관이, 당신을 내려다보며 나직이 웃는다. 「…우리 밥을 먹은 손님이, 이제 와서 어딜.」 그 말에 둘러선 이들이 고개를 끄덕인다. 당신은 — 이미, 이 마을의 것이었다." }
         ],
@@ -733,12 +738,46 @@ window.GameData = window.GameData || {};
       }
     }
 
-    // 종결 씬(엔딩 판정)
+    // 종결 — 여운 비트(읽는 씬) → 엔딩 판정 씬, 2박자.
+    // 클라이맥스 해결/탈출 직후 엔딩 카드가 곧장 튀어나오지 않게, 결말별 '새벽 후일담' 한 박자를 끼운다.
+    var resolveSceneId = def.finaleId + "_resolve";
+    var finaleLoc = epKey === "school" ? "폐교 — 동트기 직전" : "미명골 — 동트기 직전";
+    // 결말 플래그별 후일담(서로 배타). proof 등 세부는 엔딩 카드가 구분하므로 1차 결말 수준으로만 분기.
+    var denouement = epKey === "school" ? [
+      { requires: { flag: ["resolved_save"] },
+        text: "되찾은 이름을 품은 그 애가 빛 속으로 천천히 스며들고 나자, 복도엔 20년간 잊고 있던 고요가 내려앉는다. 당신은 텅 빈 교실들을 지나, 정문 쪽으로 발을 옮긴다." },
+      { requires: { flag: ["resolved_seal"] },
+        text: "봉인한 자리에서, 미처 잦아들지 못한 낮은 울음이 새어 나온다. 차마 뒤돌아보지 못한 채 — 당신은 잠긴 복도를 등지고 걸음을 재촉한다." },
+      { requires: { flag: ["resolved_force"] },
+        text: "흩어진 빛 가루가 발치에 천천히 가라앉는다. 끝내긴 했으나, 무엇을 끝낸 것인지 — 무거운 걸음으로 어둑한 복도를 빠져나온다." },
+      { requires: { notFlag: ["resolved_save", "resolved_seal", "resolved_force"] },
+        text: "끝내 마주하지 못한 무언가를 등 뒤에 둔 채, 당신은 어둑한 복도를 더듬어 빠져나온다." }
+    ] : [
+      { requires: { flag: ["resolved_burn"] },
+        text: "등 뒤에서 산신당이 불길에 무너진다. 비명과 곡소리를 등지고, 당신은 안개가 걷히기 시작한 고갯길을 한 발 한 발 내려간다." },
+      { requires: { flag: ["resolved_disrupt"] },
+        text: "부서진 제단을 뒤로한 채 안개 속을 달린다. 추격하던 발소리가 차츰 멀어지고, 동트는 비탈 끝에 마을 밖으로 난 길이 희미하게 드러난다." },
+      { requires: { flag: ["resolved_escape"] },
+        text: "안개가 마을을 통째로 지운다. 죽을힘을 다해 내려온 비탈 아래에서, 차가운 새벽 공기가 처음으로 폐부에 닿는다." },
+      { requires: { flag: ["resolved_force"] },
+        text: "찢긴 옷자락 사이로 새벽바람이 스민다. 포위를 몸으로 뚫고 나온 고갯길 위에서, 당신은 비로소 가쁜 숨을 고른다." },
+      { requires: { notFlag: ["resolved_burn", "resolved_disrupt", "resolved_escape", "resolved_force"] },
+        text: "끝내 마주하기를 단념한 채, 몇 조각 단서만 안고 안개 속을 빠져나온다. 등 뒤로 마을이, 처음부터 없었다는 듯 지워진다." }
+    ];
     scenes[def.finaleId] = {
       id: def.finaleId,
-      location: epKey === "school" ? "폐교 — 동트기 직전" : "미명골 — 동트기 직전",
+      location: finaleLoc,
       image: def.finaleImage,
       text: "긴 밤이 지나고, 창백한 새벽빛이 스며든다.",
+      appendIf: denouement,
+      noEvent: true,
+      choices: [{ id: "to_ending", text: "— 새벽을 향해, 걸음을 옮긴다", goto: resolveSceneId }]
+    };
+    // 엔딩 판정 씬 — 여운 비트의 '계속' 다음에 카드를 띄운다.
+    scenes[resolveSceneId] = {
+      id: resolveSceneId,
+      location: finaleLoc,
+      image: def.finaleImage,
       resolveEnding: true, noEvent: true, choices: []
     };
 
