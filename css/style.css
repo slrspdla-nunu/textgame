@@ -570,6 +570,8 @@ html, body {
   .prologue-card .actions { flex-wrap: nowrap; gap: 8px; align-items: stretch; }
   .prologue-card .actions .btn { flex: 0 0 auto; white-space: nowrap; padding: 12px 14px; }
   .prologue-card .actions .btn-primary { flex: 1 1 auto; white-space: nowrap; padding: 12px 16px; }
+  /* 두 줄로 나뉘는 제목의 행간을 좁혀 답답하지 않게 (EP.1·EP.2 공통) */
+  .prologue-card h1 { line-height: 1.18; }
 }
 
 /* 엔딩 카드: 여운 비트 다음에 부드럽게 떠오르며 등장(갑작스러움 완화) */
