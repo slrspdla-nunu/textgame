@@ -35,6 +35,21 @@ html, body {
   /* 한국어 자연 줄바꿈 — 어절(띄어쓰기) 단위로 끊고, 지나치게 긴 토큰만 강제 분리 */
   word-break: keep-all;
   overflow-wrap: break-word;
+  /* 모바일: 탭 시 파란 하이라이트 제거 + iOS 가로 모드 글자 자동 확대 방지 */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 이미지가 컨테이너를 넘지 않게(좁은 화면 가로 스크롤 방지 안전장치) */
+img { max-width: 100%; }
+
+/* 키보드 포커스 표시 — 마우스 클릭엔 안 뜨고 Tab 이동 시에만(접근성) */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .game {
@@ -89,7 +104,8 @@ html, body {
   gap: 18px;
   align-items: start;
 }
-.col-main { min-width: 0; }
+/* 그리드 열이 내용(이미지 등) 때문에 좁은 화면에서 트랙을 밀어 가로 스크롤이 생기지 않게 */
+.col-main, .col-left, .col-right { min-width: 0; }
 .col-left,
 .col-right { display: flex; flex-direction: column; gap: 14px; }
 
@@ -526,9 +542,9 @@ html, body {
 .cc-step:hover:not([disabled]) { border-color: var(--accent-soft); }
 .cc-step[disabled] { opacity: .3; cursor: default; }
 .cc-stat-val {
-  width: 46px; text-align: center; font-weight: 700; color: var(--accent); font-size: 15px;
+  width: 46px; text-align: center; font-weight: 700; color: var(--accent); font-size: 16px;
   font-family: inherit; background: #15161d; border: 1px solid var(--border); border-radius: 7px;
-  padding: 5px 2px; -moz-appearance: textfield;
+  padding: 5px 2px; -moz-appearance: textfield;   /* 16px: iOS에서 입력 포커스 시 화면 확대 방지 */
 }
 .cc-stat-val:focus { outline: none; border-color: var(--accent); }
 .cc-stat-val::-webkit-outer-spin-button, .cc-stat-val::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -945,6 +961,10 @@ html, body {
      '난이도' 라벨은 한 줄 전체, 이지/하드는 같은 너비로 나란히. */
   .mode-select .mode-q { width: 100%; text-align: center; margin: 0 0 2px; align-self: auto; margin-right: 0; }
   .mode-btn { min-width: 0; flex: 1 1 0; }
+
+  /* 캐릭터 생성 스탯 스테퍼·입력: 손가락에 맞게 터치 영역 확대 */
+  .cc-step { width: 40px; height: 40px; font-size: 19px; }
+  .cc-stat-val { padding: 8px 2px; }
 }
 
 /* =========================================================
